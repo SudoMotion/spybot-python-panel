@@ -312,6 +312,12 @@ $currentServerUrl = $curProto . '://' . $curHost;
                             </li>
 
                             <li class="side-nav-item">
+                                <a href="/formats" class="side-nav-link <?= !$isProtectedUnlocked ? 'protected-nav-gate' : '' ?>" data-target-url="formats">
+                                    <span class="menu-text">FORMATS</span>
+                                </a>
+                            </li>
+
+                            <li class="side-nav-item">
                                 <a href="/logs" class="side-nav-link <?= !$isProtectedUnlocked ? 'protected-nav-gate' : '' ?>" data-target-url="logs">
                                     <span class="menu-text">LOGS</span>
                                 </a>

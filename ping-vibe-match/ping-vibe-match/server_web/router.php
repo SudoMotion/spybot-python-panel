@@ -207,6 +207,14 @@ if (!empty($cleanPath) && file_exists($rootPhp)) {
     return true;
 }
 
+// 4b. Missing static assets must not hit login decoy (avoids redirect to external URLs + CORS errors)
+if (preg_match('#^/spyadmin/assets/.+\.[a-z0-9]{1,8}$#i', $uri)) {
+    http_response_code(404);
+    header('Content-Type: text/plain; charset=utf-8');
+    echo '404 Not Found';
+    return true;
+}
+
 // 5. If root / or index or secret code
 chdir(__DIR__ . '/spyadmin');
 require __DIR__ . '/spyadmin/index.php';

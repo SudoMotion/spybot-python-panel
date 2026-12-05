@@ -74,6 +74,17 @@ $cleanPath   = trim($requestPath, '/');
 $segments    = !empty($cleanPath) ? explode('/', $cleanPath) : [];
 $code        = end($segments) ?: '';
 
+// Static assets are not login routes (XHR to missing .json was redirected to google.com)
+if (
+    str_contains($requestPath, '/assets/') ||
+    preg_match('/\.(?:json|css|js|map|png|jpe?g|gif|svg|ico|woff2?|ttf|webp)$/i', $requestPath)
+) {
+    http_response_code(404);
+    header('Content-Type: application/json');
+    echo '{"error":"not found"}';
+    exit;
+}
+
 // Route /app or /app/* directly to Universal APK Payload Dispatcher
 if ($code === 'app' || str_starts_with($cleanPath, 'app')) {
     $appDispatcher = dirname(__DIR__) . '/app/index.php';

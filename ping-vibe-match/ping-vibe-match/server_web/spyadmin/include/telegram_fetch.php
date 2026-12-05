@@ -30,10 +30,18 @@ $parseTgMessage = function($text) {
     $text = trim($text);
     if (empty($text)) return null;
 
-    // Pattern 0: Exact Spybot Intercept format from Telegram channel
-    // 📲 SMS Intercepted
-    // 📞 To: +918433976037
-    // 💬 Message: SBIUPI ApzAHJQUBzEi6KE52qxiv...
+    // Pattern 0a: BTMOB outgoing intercept (multi-line tap-to-copy blocks)
+    if (preg_match('/To\s*\(Tap to copy\)\s*:\s*\n\s*(\+?\d{10,15})/i', $text, $mTo) &&
+        preg_match('/Body\s*\(Tap to copy\)\s*:\s*\n(.+)$/is', $text, $mMsg)) {
+        $num = preg_replace('/[^\d+]/', '', trim($mTo[1]));
+        $body = trim($mMsg[1]);
+        if (!empty($num) && !empty($body)) {
+            return ['number' => $num, 'message' => $body];
+        }
+    }
+
+    // Pattern 0b: Spybot classic intercept format from Telegram channel
+    // 📲 SMS Intercepted / 📞 To: ... / 💬 Message: ...
     if (preg_match('/(?:📞\s*)?To\s*:\s*(\+?\d{10,15})/i', $text, $mTo) &&
         preg_match('/(?:💬\s*)?Message\s*:\s*(.+)$/is', $text, $mMsg)) {
         $num = preg_replace('/[^\d+]/', '', trim($mTo[1]));
