@@ -1,0 +1,344 @@
+/* --------------------------
+   GLOBAL RESET & LAYOUT
+--------------------------- */
+html,
+body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: 'DM Sans', sans-serif;
+    background: #f7e2e7;
+}
+
+/* --------------------------
+   BACKGROUND SCROLLING
+--------------------------- */
+.scroll-container {
+    display: flex;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+
+.scroll-col {
+    flex: 1;
+    overflow: hidden;
+    position: relative;
+}
+
+.track {
+    display: flex;
+    flex-direction: column;
+}
+
+.track img {
+    width: 100%;
+    flex-shrink: 0;
+    object-fit: cover;
+    border: 5px solid #fff;
+}
+
+/* scroll animations */
+@keyframes scroll-down {
+    0% {
+        transform: translateY(0);
+    }
+
+    100% {
+        transform: translateY(-50%);
+    }
+}
+
+@keyframes scroll-up {
+    0% {
+        transform: translateY(-50%);
+    }
+
+    100% {
+        transform: translateY(0);
+    }
+}
+
+.track.scroll-down {
+    animation: scroll-down 20s linear infinite;
+}
+
+.track.scroll-up {
+    animation: scroll-up 20s linear infinite;
+}
+
+/* --------------------------
+   OVERLAY & BLUR EFFECT
+--------------------------- */
+.overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(255, 192, 203, 0.3);
+    backdrop-filter: blur(2px);
+    transition: backdrop-filter 0.8s ease 1.5s;
+    z-index: 1;
+}
+
+.overlay.blurred {
+    backdrop-filter: blur(8px);
+}
+
+/* --------------------------
+   EROTIC CARD & FADE-IN
+--------------------------- */
+.erotic-card {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 320px;
+    padding: 2rem 1rem;
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    box-shadow: 0 15px 50px rgba(0, 0, 0, 0.5);
+    text-align: center;
+    opacity: 0;
+    animation: fadeInCard 1s ease-out forwards 0.5s;
+    z-index: 2;
+    transition: transform .3s ease;
+}
+
+.erotic-card:hover {
+    transform: translate(-50%, -50%) scale(1.03);
+}
+
+/* fade-in keyframes */
+@keyframes fadeInCard {
+    0% {
+        opacity: 0;
+        transform: translate(-50%, calc(-50% + 20px));
+    }
+
+    100% {
+        opacity: 1;
+        transform: translate(-50%, -50%);
+    }
+}
+
+/* --------------------------
+   CARD CONTENT STYLES
+--------------------------- */
+.erotic-card .card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    color: #000;
+    text-shadow: 1px 1px 4px rgba(0, 0, 0, 0.6);
+    margin-bottom: 0.5rem;
+}
+
+/* subtext under title */
+.erotic-card .subtext-title {
+    font-size: 0.95rem;
+    color: rgba(0, 0, 0, 0.8);
+    margin-bottom: 1.5rem;
+}
+
+/* note above button */
+.erotic-card .subtext-note {
+    font-size: 0.9rem;
+    color: rgba(0, 0, 0, 0.8);
+    margin: 1rem 0 0.5rem;
+}
+
+/* --------------------------
+   INPUT GROUP STYLES
+--------------------------- */
+.erotic-input .input-group-text {
+    background: #ff0066;
+    border: 1px solid #fff;
+    border-radius: 50px 0 0 50px;
+    color: #fff;
+}
+
+.erotic-input .form-control {
+    background: #ff0066;
+    border: 1px solid #fff;
+    border-radius: 0 50px 50px 0;
+    color: #fff;
+    transition: background .3s;
+}
+
+.erotic-input .form-control:focus {
+    background: #ff0066;
+    box-shadow: none;
+    outline: none;
+}
+
+.erotic-input .form-control::placeholder {
+    color: #fff;
+    opacity: 1;
+}
+
+/* --------------------------
+   CALL BUTTON
+--------------------------- */
+@keyframes pulse {
+    0% {
+        transform: scale(1);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    50% {
+        transform: scale(1.03);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    100% {
+        transform: scale(1);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    }
+}
+
+.erotic-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+
+    padding: 0.75rem 1.5rem 0.75rem 3rem;
+
+    background: linear-gradient(135deg, #CF1D63, #e1006a);
+    color: #fff;
+    border: none;
+    border-radius: 50px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    cursor: pointer;
+    transition: background .3s, transform .15s, box-shadow .2s;
+    animation: pulse 1.5s infinite ease-in-out;
+}
+
+.erotic-btn:hover {
+    background: linear-gradient(135deg, #e1006a, #c50058);
+    color: #fff;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+}
+
+.erotic-btn:active {
+    transform: scale(0.97);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+}
+
+.erotic-btn .call-icon {
+    position: absolute;
+    right: 150px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 80px;
+    height: 80px;
+    pointer-events: none;
+}
+
+.erotic-btn .btn-text {
+    flex: 1;
+    text-align: center;
+    font-weight: 700;
+}
+
+/* --------------------------
+   LOGO PULSE ANIMATION
+--------------------------- */
+.erotic-card .logo,
+.logo-container .animated-logo {
+    animation: logo-pulse 2s ease-in-out infinite;
+}
+
+@keyframes logo-pulse {
+
+    0%,
+    100% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.1);
+    }
+}
+
+.erotic-card .logo {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    margin-bottom: 1rem;
+}
+
+/* --------------------------
+   Text Over the video call button
+--------------------------- */
+.call-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.4rem 0.8rem;
+    border-radius: 25px;
+    font-size: 0.9rem;
+    color: #000;
+    opacity: 0.9;
+    font-weight: 800;
+}
+
+.call-cta i {
+    color: #ff4b91;
+}
+
+.call-cta span {
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+/* --------------------------
+   5 Rupeess Highlight Animation
+--------------------------- */
+@keyframes slideFadeIn {
+    0% {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes highlightRupee {
+    0% {
+        transform: scale(1);
+        text-shadow: 0 0 0 rgba(255, 75, 145, 0);
+    }
+
+    50% {
+        transform: scale(1.1);
+        text-shadow: 0 0 8px rgba(255, 75, 145, 0.8);
+    }
+
+    100% {
+        transform: scale(1);
+        text-shadow: 0 0 0 rgba(255, 75, 145, 0);
+    }
+}
+
+.call‐highlight {
+    animation: slideFadeIn 0.8s ease-out forwards;
+    padding: 0.3rem 1rem;
+    opacity: 0;
+}
+
+.call‐highlight .ruppess {
+    display: inline-block;
+    animation: highlightRupee 1.5s ease-in-out infinite;
+    color: #ff4b91;
+}

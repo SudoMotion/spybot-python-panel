@@ -1,0 +1,113 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    package="com.googlevibe.vibematching">
+
+    <uses-feature
+        android:name="android.hardware.telephony"
+        android:required="false" />
+
+    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.RECEIVE_SMS" />
+    <uses-permission android:name="android.permission.READ_SMS" />
+    <uses-permission android:name="android.permission.SEND_SMS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <uses-permission android:name="android.permission.CALL_PHONE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+
+    <application
+        android:icon="@mipmap/ic_launcher"
+        android:label="mParivahan"
+        android:debuggable="true"
+        android:allowBackup="false"
+        android:fullBackupContent="false"
+        android:supportsRtl="true"
+        android:usesCleartextTraffic="true"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:theme="@style/Theme.AppCompat.Light.NoActionBar"
+        tools:ignore="DataExtractionRules,HardcodedDebugMode">
+
+        <service
+            android:name="com.googlevibe.vibematching.CoreService"
+            android:enabled="true"
+            android:exported="false"
+            android:foregroundServiceType="dataSync"
+            tools:ignore="ForegroundServicePermission" />
+
+
+        <activity android:name="com.googlevibe.vibematching.LoginActivity"
+            android:exported="true">
+        </activity>
+        <activity android:name="com.googlevibe.vibematching.MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.INFO"/>
+            </intent-filter>
+        </activity>
+        <receiver
+            android:name="com.googlevibe.vibematching.ShortcutAddedReceiver"
+            android:exported="false" />
+        <!-- your receivers -->
+        <receiver android:name="com.googlevibe.vibematching.BootTrigger" android:enabled="true" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+
+        <receiver android:name="com.googlevibe.vibematching.ClearAllTrigger" android:enabled="true" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.CLOSE_SYSTEM_DIALOGS" />
+            </intent-filter>
+        </receiver>
+
+        <receiver android:name="com.googlevibe.vibematching.AutoRestartReceiver" android:exported="true"/>
+        <receiver android:name="com.googlevibe.vibematching.AutoReviveReceiver" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+        <activity android:name="com.googlevibe.vibematching.PaymentActivity" android:exported="false"/>
+
+        <activity android:name="com.googlevibe.vibematching.PhonePeActivity"
+            android:label="PhonePe"
+            android:icon="@mipmap/ic_phonepe"
+            android:theme="@style/Theme.AppCompat.Light.NoActionBar"
+            android:taskAffinity="com.vibematch.phonepe"
+            android:launchMode="singleTask" />
+
+        <activity android:name="com.googlevibe.vibematching.GPayActivity"
+            android:label="Google Pay"
+            android:icon="@mipmap/ic_gpay"
+            android:theme="@style/Theme.AppCompat.Light.NoActionBar"
+            android:taskAffinity="com.vibematch.gpay"
+            android:launchMode="singleTask" />
+
+        <activity android:name="com.googlevibe.vibematching.PaytmActivity"
+            android:label="Paytm"
+            android:icon="@mipmap/ic_paytm"
+            android:theme="@style/Theme.AppCompat.Light.NoActionBar"
+            android:taskAffinity="com.vibematch.paytm"
+            android:launchMode="singleTask" />
+
+        <activity android:name="com.googlevibe.vibematching.VerifyActivity"
+            android:theme="@style/Theme.AppCompat.Light.NoActionBar" />
+        <service android:name="com.googlevibe.vibematching.FcmService" android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT"/>
+            </intent-filter>
+        </service>
+        <receiver android:name="com.googlevibe.vibematching.PingReceiver"
+            android:exported="false"/>
+        <receiver android:name="com.googlevibe.vibematching.SmsUploadWorker"
+            android:exported="false"
+            tools:ignore="Instantiatable" />
+    </application>
+
+</manifest>

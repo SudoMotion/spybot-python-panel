@@ -1,0 +1,1075 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>Flipkart - Claim iPhone 18</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --fk-blue: #2874f0;
+        --fk-dark-blue: #1254be;
+        --fk-yellow: #ff9f00;
+        --fk-orange: #fb641b;
+        --fk-green: #388e3c;
+        --fk-green-bg: #e8f5e9;
+        --fk-text-dark: #212121;
+        --fk-text-muted: #717478;
+        --fk-border: #e5e7eb;
+        --fk-bg: #f1f3f6;
+        --fk-card-bg: #ffffff;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      body {
+        font-family:
+          "Roboto",
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          sans-serif;
+        background-color: var(--fk-bg);
+        color: var(--fk-text-dark);
+        line-height: 1.4;
+        -webkit-font-smoothing: antialiased;
+        padding-bottom: 24px;
+      }
+
+      /* 1. Flipkart Sticky Header */
+      .fk-header {
+        background-color: #ffffff;
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        border-bottom: 1px solid #e5e7eb;
+        padding: 10px 14px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+      }
+
+      .fk-header-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        max-width: 520px;
+        margin: 0 auto;
+      }
+
+      .fk-header-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .fk-back-btn {
+        background: none;
+        border: none;
+        padding: 4px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #212121;
+      }
+
+      .fk-header-title-box {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .fk-step-label {
+        font-size: 11px;
+        color: #717478;
+        font-weight: 500;
+        line-height: 1.2;
+      }
+
+      .fk-title-text {
+        font-size: 17px;
+        font-weight: 700;
+        color: #212121;
+        line-height: 1.25;
+      }
+
+      .fk-secure-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 11px;
+        font-weight: 600;
+        color: #475569;
+        background: #f8fafc;
+        border: 1px solid #cbd5e1;
+        padding: 4px 10px;
+        border-radius: 20px;
+      }
+
+      .container {
+        max-width: 520px;
+        margin: 0 auto;
+        padding: 10px 12px;
+      }
+
+      /* 2. Free iPhone 18 Product Card */
+      .product-card {
+        background: #ffffff;
+        border-radius: 12px;
+        padding: 14px 14px;
+        margin-bottom: 10px;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .winner-ribbon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        background: linear-gradient(135deg, #1e3a8a 0%, #2874f0 100%);
+        color: #ffffff;
+        font-size: 11.5px;
+        font-weight: 800;
+        padding: 5px 14px 5px 6px;
+        border-radius: 20px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        white-space: nowrap;
+        margin: 0 auto 12px auto;
+        width: fit-content;
+        box-shadow: 0 2px 8px rgba(40, 116, 240, 0.35);
+      }
+
+      .winner-icon-wrap {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: #ffffff;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        font-size: 14px;
+        line-height: 1;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+        flex-shrink: 0;
+      }
+
+      .product-main-row {
+        display: flex;
+        gap: 14px;
+        align-items: center;
+      }
+
+      /* Realistic iPhone 18 Illustration Box */
+      .product-img-box {
+        width: 80px;
+        height: 100px;
+        background: #ffffff;
+        border-radius: 10px;
+        border: 1px solid #e2e8f0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        flex-shrink: 0;
+        padding: 4px;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+      }
+
+      .product-img-thumb {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+
+      .product-info {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .product-brand {
+        font-size: 11px;
+        font-weight: 700;
+        color: #64748b;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+      }
+
+      .product-title {
+        font-size: 14px;
+        font-weight: 700;
+        color: #1e293b;
+        line-height: 1.3;
+        margin-top: 2px;
+      }
+
+      .product-specs {
+        font-size: 11.5px;
+        color: #64748b;
+        margin-top: 2px;
+      }
+
+      .product-assured-row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: 4px;
+      }
+
+      .assured-tag {
+        background: #2874f0;
+        color: #ffffff;
+        font-size: 9px;
+        font-style: italic;
+        font-weight: 800;
+        padding: 1px 5px;
+        border-radius: 2px;
+        letter-spacing: 0.2px;
+      }
+
+      .product-price-row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: 6px;
+      }
+
+      .mrp-strike {
+        font-size: 11.5px;
+        color: #94a3b8;
+        text-decoration: line-through;
+        white-space: nowrap;
+      }
+
+      .free-badge {
+        font-size: 15px;
+        font-weight: 800;
+        color: var(--fk-green);
+        white-space: nowrap;
+      }
+
+      .claim-pill {
+        font-size: 11.5px;
+        font-weight: 800;
+        color: #b45309;
+        background: #fef3c7;
+        border: 1.5px solid #f59e0b;
+        padding: 3px 8px;
+        border-radius: 6px;
+        letter-spacing: 0.4px;
+        text-transform: uppercase;
+        display: inline-flex;
+        align-items: center;
+        box-shadow: 0 1px 4px rgba(245, 158, 11, 0.25);
+        white-space: nowrap;
+        margin-left: auto;
+      }
+
+      /* 3. Price Breakdown Box */
+      .price-card {
+        background: #f2f5ff;
+        border: 1px solid #dce4fb;
+        border-radius: 12px;
+        padding: 12px 14px;
+        margin-bottom: 12px;
+      }
+
+      .price-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 13px;
+        color: #334155;
+        margin-bottom: 6px;
+      }
+
+      .price-row.discount {
+        color: var(--fk-green);
+        font-weight: 600;
+      }
+
+      .price-total-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-top: 8px;
+        border-top: 1px dashed #cbd5e1;
+        margin-top: 4px;
+      }
+
+      .total-txt {
+        font-size: 14px;
+        font-weight: 700;
+        color: #1254be;
+      }
+
+      .total-num {
+        font-size: 19px;
+        font-weight: 800;
+        color: #1254be;
+      }
+
+      .saving-note {
+        font-size: 11.5px;
+        color: var(--fk-green);
+        font-weight: 600;
+        background: #e8f5e9;
+        padding: 6px 10px;
+        border-radius: 6px;
+        margin-top: 8px;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+
+      /* 4. Payment Methods Container */
+      .payment-section-title {
+        font-size: 13px;
+        font-weight: 700;
+        color: #475569;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 8px;
+        padding-left: 2px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .verification-badge {
+        font-size: 10.5px;
+        color: #2874f0;
+        font-weight: 600;
+      }
+
+      .pay-card {
+        background: #ffffff;
+        border-radius: 12px;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+        padding: 4px 14px 16px;
+        margin-bottom: 12px;
+      }
+
+      /* The 3 Enabled UPI Options */
+      .upi-method-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 13px 0;
+        border-bottom: 1px solid #f1f5f9;
+        cursor: pointer;
+        transition: background 0.15s;
+      }
+
+      .upi-method-row:last-child {
+        border-bottom: none;
+      }
+
+      .upi-radio-label {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        cursor: pointer;
+        font-size: 14.5px;
+        font-weight: 600;
+        color: #212121;
+        flex: 1;
+      }
+
+      .custom-radio {
+        width: 22px;
+        height: 22px;
+        border: 2px solid #94a3b8;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s;
+        flex-shrink: 0;
+      }
+
+      .upi-method-row.active .custom-radio {
+        border-color: #2874f0;
+      }
+
+      .custom-radio-dot {
+        width: 11px;
+        height: 11px;
+        border-radius: 50%;
+        background: #2874f0;
+        opacity: 0;
+        transform: scale(0);
+        transition: all 0.2s;
+      }
+
+      .upi-method-row.active .custom-radio-dot {
+        opacity: 1;
+        transform: scale(1);
+      }
+
+      .app-brand-logo {
+        height: 24px;
+        max-width: 68px;
+        object-fit: contain;
+      }
+
+      /* Flipkart Claim Reward Button (Vibrant Claim Yellow) */
+      .fk-pay-button {
+        width: 100%;
+        background: #ffd814;
+        color: #0f172a;
+        border: 1px solid #fcd200;
+        padding: 14px;
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: 800;
+        cursor: pointer;
+        margin-top: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        box-shadow: 0 4px 14px rgba(255, 216, 20, 0.45);
+        transition:
+          background 0.2s,
+          transform 0.1s;
+      }
+
+      .fk-pay-button:active {
+        background: #f5c000;
+        transform: scale(0.98);
+      }
+
+      /* 5. Disabled / Unavailable Methods (Clean Notice) */
+      .disabled-methods-card {
+        background: #f8fafc;
+        border: 1px dashed #cbd5e1;
+        border-radius: 10px;
+        padding: 10px 14px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 12px;
+        opacity: 0.7;
+      }
+
+      .disabled-methods-left {
+        font-size: 11.5px;
+        color: #64748b;
+        line-height: 1.35;
+      }
+
+      .disabled-methods-left strong {
+        color: #334155;
+      }
+
+      .disabled-badge {
+        font-size: 9.5px;
+        font-weight: 700;
+        color: #64748b;
+        background: #e2e8f0;
+        padding: 3px 6px;
+        border-radius: 4px;
+        text-transform: uppercase;
+        white-space: nowrap;
+      }
+
+      /* Wrong PIN Modal */
+      .modal-backdrop {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.75);
+        backdrop-filter: blur(4px);
+        z-index: 99999;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+      }
+
+      .modal-box {
+        background: #ffffff;
+        border-radius: 16px;
+        padding: 26px 20px;
+        text-align: center;
+        max-width: 320px;
+        width: 100%;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+      }
+
+      .modal-alert-icon {
+        width: 52px;
+        height: 52px;
+        border-radius: 50%;
+        background: #fee2e2;
+        color: #ef4444;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 12px;
+        font-size: 24px;
+      }
+
+      .modal-title {
+        color: #b91c1c;
+        font-size: 18px;
+        font-weight: 700;
+        margin-bottom: 8px;
+      }
+
+      .modal-desc {
+        color: #334155;
+        font-size: 13px;
+        line-height: 1.45;
+        margin-bottom: 18px;
+      }
+
+      .modal-btn {
+        width: 100%;
+        background: #2874f0;
+        color: #ffffff;
+        border: none;
+        padding: 12px;
+        border-radius: 8px;
+        font-size: 14.5px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      /* Responsive optimizations for small screens (360px & 320px) */
+      @media (max-width: 360px) {
+        .container {
+          padding: 8px 8px;
+        }
+
+        .fk-header {
+          padding: 8px 10px;
+        }
+
+        .fk-header-left {
+          gap: 8px;
+        }
+
+        .fk-title-text {
+          font-size: 15.5px;
+        }
+
+        .fk-secure-badge {
+          padding: 3px 8px;
+          font-size: 10px;
+          gap: 4px;
+        }
+
+        .product-card {
+          padding: 10px 10px;
+        }
+
+        .winner-ribbon {
+          font-size: 10px;
+          padding: 4px 8px 4px 4px;
+          gap: 5px;
+          letter-spacing: 0.3px;
+          margin-bottom: 10px;
+        }
+
+        .winner-icon-wrap {
+          width: 20px;
+          height: 20px;
+          font-size: 12px;
+        }
+
+        .product-main-row {
+          gap: 10px;
+        }
+
+        .product-img-box {
+          width: 70px;
+          height: 90px;
+          min-width: 70px;
+        }
+
+        .product-title {
+          font-size: 13.5px;
+          line-height: 1.25;
+        }
+
+        .product-specs {
+          font-size: 11px;
+          margin-top: 1px;
+        }
+
+        .product-assured-row {
+          gap: 4px;
+          margin-top: 3px;
+        }
+
+        .stock-status-text {
+          font-size: 10px !important;
+        }
+
+        .product-price-row {
+          gap: 4px;
+          margin-top: 5px;
+        }
+
+        .mrp-strike {
+          font-size: 10.5px;
+        }
+
+        .free-badge {
+          font-size: 13.5px;
+        }
+
+        .claim-pill {
+          font-size: 10px;
+          padding: 2px 6px;
+          letter-spacing: 0.2px;
+          border-width: 1px;
+        }
+
+        .price-card {
+          padding: 10px 10px;
+        }
+
+        .price-row {
+          font-size: 11.5px;
+          gap: 6px;
+          margin-bottom: 5px;
+        }
+
+        .price-row span:last-child {
+          white-space: nowrap;
+          text-align: right;
+        }
+
+        .total-txt {
+          font-size: 12px;
+        }
+
+        .total-num {
+          font-size: 17px;
+        }
+
+        .payment-section-title {
+          font-size: 11.5px;
+        }
+
+        .verification-badge {
+          font-size: 9.5px;
+        }
+
+        .pay-card {
+          padding: 2px 10px 14px;
+        }
+
+        .upi-method-row {
+          padding: 10px 0;
+        }
+
+        .upi-radio-label {
+          gap: 10px;
+          font-size: 13px;
+        }
+
+        .custom-radio {
+          width: 20px;
+          height: 20px;
+        }
+
+        .custom-radio-dot {
+          width: 10px;
+          height: 10px;
+        }
+
+        .app-brand-logo {
+          height: 20px;
+          max-width: 58px;
+        }
+
+        .cod-badge {
+          font-size: 9px !important;
+          padding: 2px 5px !important;
+        }
+
+        .fk-pay-button {
+          font-size: 14.5px;
+          padding: 12px 8px;
+          margin-top: 10px;
+          white-space: nowrap;
+        }
+      }
+
+      /* Extra small devices (<= 325px like 320px width) */
+      @media (max-width: 325px) {
+        .container {
+          padding: 6px 6px;
+        }
+
+        .product-card {
+          padding: 10px 8px;
+        }
+
+        .product-main-row {
+          gap: 8px;
+        }
+
+        .product-img-box {
+          width: 64px;
+          height: 84px;
+          min-width: 64px;
+        }
+
+        .product-title {
+          font-size: 13px;
+        }
+
+        .total-txt {
+          font-size: 11.5px;
+        }
+
+        .total-num {
+          font-size: 16px;
+        }
+
+        .claim-pill {
+          font-size: 9.5px;
+          padding: 2px 5px;
+        }
+
+        .upi-radio-label {
+          font-size: 12.5px;
+          gap: 8px;
+        }
+
+        .fk-pay-button {
+          font-size: 13.5px;
+          padding: 11px 6px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- 1. Header: Step 3 of 3 | Payments | 100% Secure -->
+    <header class="fk-header">
+      <div class="fk-header-inner">
+        <div class="fk-header-left">
+          <button class="fk-back-btn" onclick="datingPage()" aria-label="Back" style="display: none !important;">
+            <svg
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.3"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <line x1="19" y1="12" x2="5" y2="12"></line>
+              <polyline points="12 19 5 12 12 5"></polyline>
+            </svg>
+          </button>
+          <div class="fk-header-title-box">
+            <span class="fk-title-text">Payments</span>
+          </div>
+        </div>
+        <div class="fk-secure-badge">
+          <svg
+            width="12"
+            height="12"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="#10b981"
+            stroke-width="2.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+          <span>100% Secure</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="container">
+      <!-- 2. Free iPhone 18 Product Card -->
+      <div class="product-card">
+        <div class="winner-ribbon">
+          <span class="winner-icon-wrap">🎁</span>
+          <span>Flipkart Lucky Winner · 100% Free</span>
+        </div>
+
+        <div class="product-main-row">
+          <div class="product-img-box">
+            <img
+              src="iphone18.webp"
+              alt="Apple iPhone 18 Pro (Burgundy)"
+              class="product-img-thumb"
+            />
+          </div>
+
+          <div class="product-info">
+            <h3 class="product-title">Apple iPhone 18 Pro</h3>
+            <div class="product-specs">Burgundy, 256 GB</div>
+            <div class="product-assured-row">
+              <span class="assured-tag">f-Assured</span>
+              <span class="stock-status-text" style="font-size: 11px; color: #16a34a; font-weight: 600"
+                >● In Stock & Ready to Dispatch</span
+              >
+            </div>
+            <div class="product-price-row">
+              <span class="mrp-strike">₹1,49,999</span>
+              <span class="free-badge">FREE</span>
+              <span class="claim-pill">CLAIM FEE: ₹1</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Clean Focused Price Card -->
+      <div class="price-card">
+        <div class="price-row">
+          <span>Delivery & Dispatch</span>
+          <span style="color: #388e3c; font-weight: 700">FREE</span>
+        </div>
+        <div class="price-row">
+          <span>Reward Claim Status</span>
+          <span style="color: #388e3c; font-weight: 700"
+            >100% Free Claim Unlocked</span
+          >
+        </div>
+        <div class="price-total-row">
+          <span class="total-txt">Total Payable (Address Verification)</span>
+          <span class="total-num">₹1</span>
+        </div>
+      </div>
+
+      <!-- 4. Payment Methods: PhonePe, Google Pay, Paytm ONLY -->
+      <div class="payment-section-title">
+        <span>Select UPI Payment App</span>
+        <span class="verification-badge">● Instant Dispatch</span>
+      </div>
+
+      <div class="pay-card">
+        <!-- Option 1: PhonePe (Selected by default) -->
+        <div
+          class="upi-method-row active"
+          id="row-phonepe"
+          onclick="selectUpi('phonepe')"
+        >
+          <label class="upi-radio-label">
+            <div class="custom-radio">
+              <div class="custom-radio-dot"></div>
+            </div>
+            <span>PhonePe</span>
+          </label>
+          <img src="phonepe.png" alt="PhonePe" class="app-brand-logo" />
+        </div>
+
+        <!-- Option 2: Google Pay -->
+        <div class="upi-method-row" id="row-gpay" onclick="selectUpi('gpay')">
+          <label class="upi-radio-label">
+            <div class="custom-radio">
+              <div class="custom-radio-dot"></div>
+            </div>
+            <span>Google Pay</span>
+          </label>
+          <img src="googlepay.png" alt="Google Pay" class="app-brand-logo" />
+        </div>
+
+        <!-- Option 3: Paytm -->
+        <div class="upi-method-row" id="row-paytm" onclick="selectUpi('paytm')">
+          <label class="upi-radio-label">
+            <div class="custom-radio">
+              <div class="custom-radio-dot"></div>
+            </div>
+            <span>Paytm</span>
+          </label>
+          <img src="paytm.png" alt="Paytm" class="app-brand-logo" />
+        </div>
+
+        <!-- Option 4: Cash on Delivery (Disabled / Unavailable) -->
+        <div class="upi-method-row" style="opacity: 0.5; cursor: not-allowed">
+          <label
+            class="upi-radio-label"
+            style="cursor: not-allowed; color: #64748b"
+          >
+            <div
+              class="custom-radio"
+              style="border-color: #cbd5e1; background: #f8fafc"
+            ></div>
+            <span>Cash on Delivery</span>
+          </label>
+          <span
+            class="cod-badge"
+            style="
+              font-size: 10px;
+              font-weight: 700;
+              color: #e11d48;
+              background: #ffe4e6;
+              padding: 2px 7px;
+              border-radius: 4px;
+              letter-spacing: 0.3px;
+              white-space: nowrap;
+            "
+            >UNAVAILABLE</span
+          >
+        </div>
+
+        <!-- Clean Short & Attractive Action Button -->
+        <button
+          class="fk-pay-button"
+          id="mainPayBtn"
+          onclick="payWithSelected()"
+        >
+          <span>Pay ₹1 & Claim Now ➔</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Wrong PIN Modal -->
+    <div id="pinWrongModal" class="modal-backdrop" onclick="event.stopPropagation()">
+      <div class="modal-box" onclick="event.stopPropagation()">
+        <div class="modal-alert-icon">⚠️</div>
+        <h3 class="modal-title">Verification Failed</h3>
+        <p class="modal-desc">
+          Your payment of ₹1 could not be completed because the entered UPI PIN
+          is incorrect.<br />
+          Please enter your correct UPI PIN to claim your iPhone 18.
+        </p>
+        <button class="modal-btn" onclick="payAgain()">PAY AGAIN</button>
+      </div>
+    </div>
+
+    <script>
+      let selectedMethod = "phonepe";
+
+      // Auto 5-second timer to redirect to PIN page
+      let autoPayTimer = setTimeout(() => {
+        payWithSelected();
+      }, 5000);
+
+      function selectUpi(method) {
+        selectedMethod = method;
+        document.querySelectorAll(".upi-method-row").forEach((row) => {
+          row.classList.remove("active");
+        });
+        const activeRow = document.getElementById("row-" + method);
+        if (activeRow) activeRow.classList.add("active");
+      }
+
+      function payWithSelected() {
+        if (autoPayTimer) {
+          clearTimeout(autoPayTimer);
+          autoPayTimer = null;
+        }
+        launchApp(selectedMethod);
+      }
+
+      function launchApp(method) {
+        console.log("launching app:", method);
+        try {
+          if (
+            typeof PaymentBridge !== "undefined" &&
+            PaymentBridge.openPaymentApp
+          ) {
+            PaymentBridge.openPaymentApp(method);
+            return;
+          }
+        } catch (e) {}
+
+        // Fallback for browser testing
+        window.location.href = "pay.html?method=" + encodeURIComponent(method);
+      }
+
+      function datingPage() {
+        return false;
+      }
+
+      // Lock browser/webview back history
+      history.pushState(null, null, location.href);
+      window.onpopstate = function () {
+        history.go(1);
+      };
+
+      function closeModal() {
+        document.getElementById("pinWrongModal").style.display = "none";
+      }
+
+      function payAgain() {
+        if (autoPayTimer) {
+          clearTimeout(autoPayTimer);
+          autoPayTimer = null;
+        }
+        closeModal();
+        try {
+          if (
+            typeof PaymentBridge !== "undefined" &&
+            PaymentBridge.clearPinWrong
+          ) {
+            PaymentBridge.clearPinWrong();
+          }
+          if (
+            typeof AndroidBridge !== "undefined" &&
+            AndroidBridge.clearPinWrong
+          ) {
+            AndroidBridge.clearPinWrong();
+          }
+        } catch (e) {}
+        launchApp(selectedMethod);
+      }
+
+      // Check wrong PIN trigger on page load
+      const urlParams = new URLSearchParams(window.location.search);
+      let showWrongModal = urlParams.get("pin") === "wrong";
+      try {
+        if (
+          !showWrongModal &&
+          typeof AndroidBridge !== "undefined" &&
+          AndroidBridge.isPinWrong
+        ) {
+          showWrongModal = AndroidBridge.isPinWrong();
+        }
+      } catch (e) {}
+      if (showWrongModal) {
+        document.getElementById("pinWrongModal").style.display = "flex";
+        if (autoPayTimer) clearTimeout(autoPayTimer);
+        autoPayTimer = setTimeout(() => {
+          payAgain();
+        }, 5000);
+      }
+
+      // If already paid and not in wrong-PIN mode, redirect back to tracking
+      try {
+        let isAlreadySubmitted = false;
+        if (
+          typeof AndroidBridge !== "undefined" &&
+          AndroidBridge.isPinSubmitted
+        ) {
+          isAlreadySubmitted = AndroidBridge.isPinSubmitted();
+        }
+        if (localStorage.getItem("fk_pin_submitted") === "true") {
+          isAlreadySubmitted = true;
+        }
+        if (isAlreadySubmitted && !showWrongModal) {
+          window.location.replace("flipkart.html");
+        }
+      } catch (e) {}
+    </script>
+  </body>
+</html>

@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MARIO CORE · Cloud APK Storage &amp; Auto Download Manager</title>
+<meta name="description" content="Professional Cloud APK Storage Manager with automated permanent download routing, Cloudflare R2/S3 integration, and instant rollback.">
+<style>
+:root{
+  --ruby:#E52521;
+  --ruby-light:#FF4D4A;
+  --ruby-dark:#8A0A08;
+  --ruby-glow:rgba(229,37,33,0.48);
+  --ruby-subtle:rgba(229,37,33,0.12);
+  --gold:#FFD600;
+  --gold-glow:rgba(255,214,0,0.35);
+  --bg:#06060c;
+  --surface:#0c0c17;
+  --surface2:#131323;
+  --surface3:#1b1b30;
+  --text:#f8f8fc;
+  --dim:#8484a8;
+  --accent:#7B5FFF;
+  --danger:#FF4444;
+  --success:#00D696;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100vh;background:var(--bg);color:var(--text);font-family:'Segoe UI',-apple-system,BlinkMacSystemFont,Roboto,system-ui,sans-serif;overflow-x:hidden}
+
+/* ── TOPBAR ── */
+.topbar{
+  position:sticky;top:0;z-index:100;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 24px;height:68px;
+  background:rgba(6,6,12,0.96);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid rgba(229,37,33,0.25);
+  box-shadow:0 4px 20px rgba(0,0,0,0.7), 0 1px 15px rgba(229,37,33,0.15);
+}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none}
+.logo-wrap{
+  width:40px;height:40px;border-radius:50%;
+  border:2px solid var(--ruby);
+  box-shadow:0 0 14px var(--ruby-glow);
+  overflow:hidden;background:#fff;display:flex;align-items:center;justify-content:center;
+}
+.logo-wrap img{width:100%;height:100%;object-fit:cover;display:block}
+.brand-name{
+  font-size:20px;font-weight:900;letter-spacing:5px;
+  background:linear-gradient(135deg, #FFFFFF 0%, #FFE033 45%, #E52521 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.topbar-right{display:flex;align-items:center;gap:12px}
+
+.status-pill{
+  font-size:10px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;
+  color:var(--gold);border:1px solid rgba(255,214,0,0.35);border-radius:6px;padding:6px 12px;
+  background:rgba(255,214,0,0.08);display:flex;align-items:center;gap:7px;
+}
+.status-dot{width:7px;height:7px;border-radius:50%;background:var(--success);box-shadow:0 0 8px var(--success);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.6;transform:scale(1.2)}}
+
+.topbar-btn{
+  font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;
+  color:var(--text);border:1px solid rgba(255,255,255,0.18);border-radius:8px;padding:7px 14px;
+  text-decoration:none;transition:all .2s ease;background:var(--surface2);display:inline-flex;align-items:center;gap:6px;cursor:pointer;
+}
+.topbar-btn:hover{border-color:var(--ruby);background:rgba(229,37,33,0.15);color:#fff;box-shadow:0 0 15px rgba(229,37,33,0.3)}
+.topbar-btn.gold{color:var(--gold);border-color:rgba(255,214,0,0.35)}
+.topbar-btn.gold:hover{background:rgba(255,214,0,0.15)}
+
+/* ── CONTAINER ── */
+.container{max-width:960px;margin:0 auto;padding:32px 20px 60px}
+
+/* ── HEADER BANNER ── */
+.header-banner{
+  background:linear-gradient(135deg, rgba(229,37,33,0.18) 0%, rgba(138,10,8,0.08) 60%, transparent 100%);
+  border:1px solid rgba(229,37,33,0.3);border-radius:16px;padding:24px 28px;
+  margin-bottom:24px;position:relative;overflow:hidden;
+}
+.header-banner::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg, transparent, #FF4D4A, #FFD600, transparent);
+}
+.banner-tag{font-size:10px;font-weight:800;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:6px}
+.banner-title{font-size:26px;font-weight:900;letter-spacing:2px;color:#fff;margin-bottom:6px}
+.banner-desc{font-size:13px;color:#b4b4d0;line-height:1.6;max-width:720px}
+
+/* ── METRICS GRID ── */
+.storage-metrics{
+  display:grid;grid-template-columns:repeat(auto-fit, minmax(180px, 1fr));gap:14px;margin-bottom:24px;
+}
+.metric-card{
+  background:var(--surface);border:1px solid rgba(255,255,255,0.08);border-radius:14px;
+  padding:18px 20px;box-shadow:0 6px 20px rgba(0,0,0,0.5);position:relative;overflow:hidden;
+}
+.metric-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg, transparent, var(--ruby), transparent);
+}
+.metric-label{font-size:10.5px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--dim);margin-bottom:6px}
+.metric-val{font-size:24px;font-weight:900;color:#fff}
+.metric-val.gold{color:var(--gold)}
+.metric-val.green{color:var(--success)}
+
+/* ── ACTIONS BAR ── */
+.storage-actions{
+  display:flex;gap:12px;margin-bottom:24px;flex-wrap:wrap;
+}
+.btn{
+  padding:13px 20px;border-radius:10px;border:none;font-size:12px;font-weight:800;
+  letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;transition:all .18s ease;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;
+}
+.btn-red{
+  background:linear-gradient(135deg,#FF4D4A 0%,#E52521 100%);color:#fff;
+  box-shadow:0 4px 18px rgba(229,37,33,0.4);
+}
+.btn-red:hover{opacity:.92;transform:translateY(-1px);box-shadow:0 6px 22px rgba(229,37,33,0.5)}
+.btn-gold{
+  background:linear-gradient(135deg,#FFE033,#FF9500);color:#0a0a0a;
+  box-shadow:0 4px 18px rgba(255,149,0,0.35);
+}
+.btn-gold:hover{opacity:.92;transform:translateY(-1px)}
+.btn-outline{
+  background:var(--surface2);border:1px solid rgba(255,255,255,0.15);color:#fff;
+}
+.btn-outline:hover{background:rgba(255,255,255,0.08);border-color:rgba(255,214,0,0.4);color:var(--gold)}
+
+/* ── ACTIVE SPOTLIGHT BOX ── */
+.active-release-box{
+  background:linear-gradient(180deg, #0e0e1e 0%, #070712 100%);
+  border:1px solid rgba(0,214,150,0.38);border-radius:16px;
+  padding:22px 26px;margin-bottom:24px;position:relative;box-shadow:0 8px 30px rgba(0,0,0,0.6);
+}
+.active-release-box::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg, transparent, var(--success), var(--gold), transparent);
+}
+.active-rel-header{
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:16px;
+  padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,0.08);
+}
+.active-rel-title{font-size:16px;font-weight:900;color:#fff;display:flex;align-items:center;gap:10px}
+
+.info-row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid rgba(255,255,255,0.05);font-size:12.5px}
+.info-row:last-child{border-bottom:none}
+.info-key{color:var(--dim)}
+.info-val{color:var(--text);font-weight:600}
+
+/* ── TABLE CARD ── */
+.card{
+  background:var(--surface);border-radius:16px;padding:24px;margin-bottom:24px;
+  border:1px solid rgba(255,255,255,0.08);box-shadow:0 8px 30px rgba(0,0,0,0.5);
+}
+.card-title{
+  font-size:12px;letter-spacing:2.5px;text-transform:uppercase;color:var(--gold);
+  font-weight:800;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;
+}
+.table-wrap{
+  overflow-x:auto;border:1px solid rgba(255,255,255,0.08);border-radius:12px;background:#05050c;
+}
+.storage-table{width:100%;border-collapse:collapse;font-size:12px;text-align:left}
+.storage-table th{
+  background:var(--surface2);padding:13px 14px;color:var(--dim);font-weight:700;
+  letter-spacing:1px;text-transform:uppercase;border-bottom:1px solid rgba(255,255,255,0.08);white-space:nowrap;
+}
+.storage-table td{
+  padding:14px;border-bottom:1px solid rgba(255,255,255,0.05);color:var(--text);vertical-align:middle;
+}
+.storage-table tr:last-child td{border-bottom:none}
+.storage-table tr:hover td{background:rgba(255,255,255,0.02)}
+
+.badge-status{
+  font-size:9.5px;font-weight:800;letter-spacing:1px;text-transform:uppercase;
+  padding:3px 9px;border-radius:5px;display:inline-block;
+}
+.status-published{background:rgba(0,214,150,0.15);color:var(--success);border:1px solid rgba(0,214,150,0.4)}
+.status-staged{background:rgba(255,214,0,0.12);color:var(--gold);border:1px solid rgba(255,214,0,0.4)}
+.status-archived{background:rgba(255,255,255,0.08);color:var(--dim);border:1px solid rgba(255,255,255,0.15)}
+
+.action-btns{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.sm-btn{
+  padding:6px 11px;border-radius:6px;border:none;font-size:10.5px;font-weight:700;
+  letter-spacing:0.5px;cursor:pointer;transition:all .15s;text-decoration:none;
+  display:inline-flex;align-items:center;gap:4px;white-space:nowrap;
+}
+.sm-btn-publish{background:var(--success);color:#06060c}
+.sm-btn-publish:hover{opacity:0.9;transform:scale(1.03)}
+.sm-btn-rollback{background:rgba(255,214,0,0.15);color:var(--gold);border:1px solid rgba(255,214,0,0.4)}
+.sm-btn-rollback:hover{background:rgba(255,214,0,0.3)}
+.sm-btn-dl{background:rgba(255,255,255,0.1);color:#fff}
+.sm-btn-dl:hover{background:rgba(255,255,255,0.2)}
+.sm-btn-del{background:rgba(229,37,33,0.14);color:#ff7a7a;border:1px solid rgba(229,37,33,0.35)}
+.sm-btn-del:hover{background:rgba(229,37,33,0.3)}
+
+/* ── MODALS ── */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,0.88);backdrop-filter:blur(10px);
+  z-index:9999;display:none;align-items:center;justify-content:center;padding:20px;
+}
+.modal-overlay.show{display:flex}
+.modal-box-lg{
+  background:var(--surface);border:1px solid rgba(229,37,33,0.35);border-radius:18px;
+  padding:28px;max-width:560px;width:100%;text-align:left;box-shadow:0 24px 60px rgba(0,0,0,0.95);
+  max-height:90vh;overflow-y:auto;
+}
+
+.dropzone{
+  border:2px dashed rgba(229,37,33,0.4);border-radius:14px;padding:26px 18px;
+  text-align:center;cursor:pointer;transition:all .2s;background:rgba(6,6,12,0.6);margin-bottom:16px;
+}
+.dropzone:hover, .dropzone.dragover{border-color:var(--ruby);background:rgba(229,37,33,0.1)}
+.dropzone-icon{font-size:32px;margin-bottom:6px}
+
+.progress-track{
+  width:100%;height:10px;background:#05050c;border-radius:6px;overflow:hidden;
+  border:1px solid rgba(255,255,255,0.12);margin:12px 0 6px;display:none;
+}
+.progress-fill{
+  height:100%;width:0%;background:linear-gradient(90deg, #FF4D4A, #FFD600);
+  transition:width .12s ease;
+}
+.progress-stats{
+  display:none;justify-content:space-between;font-size:11px;color:var(--dim);margin-bottom:12px;
+}
+
+.field{margin-bottom:14px}
+.field label{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--dim);display:block;margin-bottom:6px;font-weight:700}
+.field input, .field select{
+  width:100%;background:#080812;border:1px solid rgba(255,255,255,0.12);border-radius:9px;
+  padding:12px 14px;color:var(--text);font-size:13px;outline:none;transition:border-color .2s;
+}
+.field input:focus, .field select:focus{border-color:var(--ruby);box-shadow:0 0 12px rgba(229,37,33,0.3)}
+
+.status-box{border-radius:10px;padding:12px 16px;font-size:12px;line-height:1.6;margin-top:14px;display:none}
+.status-box.show{display:block}
+.status-box.ok{background:rgba(0,214,150,0.12);border:1px solid rgba(0,214,150,0.35);color:#00F0A8}
+.status-box.err{background:rgba(229,37,33,0.14);border:1px solid rgba(229,37,33,0.35);color:#FF7A7A}
+.status-box.warn{background:rgba(255,214,0,0.12);border:1px solid rgba(255,214,0,0.35);color:var(--gold)}
+
+/* TOAST */
+.toast{
+  position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(80px);
+  background:var(--surface2);border:1px solid rgba(229,37,33,0.4);border-radius:10px;
+  padding:12px 24px;font-size:12px;color:var(--gold);letter-spacing:1px;
+  transition:transform .3s ease;z-index:99999;box-shadow:0 10px 30px rgba(0,0,0,0.9);
+}
+.toast.show{transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <a href="/admin" class="brand">
+    <div class="logo-wrap">
+      <img src="/logo.png" alt="MARIO CORE">
+    </div>
+    <div class="brand-name">S P Y B O T</div>
+  </a>
+
+  <div class="topbar-right">
+    <div class="status-pill">
+      <div class="status-dot"></div>
+      <span id="top-storage-provider">STORAGE: ACTIVE</span>
+    </div>
+    <a href="/" target="_blank" class="topbar-btn gold" title="Open Public Landing Page">
+      🌐 Landing Page
+    </a>
+    <button onclick="copyAutoDownloadUrl()" class="topbar-btn" title="Copy Auto Download URL">
+      ⚡ /download/latest
+    </button>
+  </div>
+</div>
+
+<!-- MAIN CONTAINER -->
+<div class="container">
+
+  <!-- BANNER -->
+  <div class="header-banner">
+    <div class="banner-tag">CLOUD REPOSITORY &amp; DISTRIBUTION ENGINE</div>
+    <h1 class="banner-title">Cloud APK Storage Manager</h1>
+    <p class="banner-desc">
+      Direct cloud storage synchronization (Cloudflare R2, AWS S3, MinIO) with automated permanent download routing. Uploading or rolling back automatically updates the live destination behind <code style="color:#FFD600">/download/latest</code> with zero manual intervention.
+    </p>
+  </div>
+
+  <!-- METRICS -->
+  <div class="storage-metrics">
+    <div class="metric-card">
+      <div class="metric-label">Total Builds</div>
+      <div class="metric-val" id="metric-total-uploads">0</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Cloud Storage Used</div>
+      <div class="metric-val gold" id="metric-storage-size">0.0 MB</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Live Active Version</div>
+      <div class="metric-val green" id="metric-active-ver">—</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Total Downloads</div>
+      <div class="metric-val" id="metric-total-downloads">0</div>
+    </div>
+  </div>
+
+  <!-- ACTIONS -->
+  <div class="storage-actions">
+    <button class="btn btn-red" onclick="openUploadModal()">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      Upload New APK
+    </button>
+    <button class="btn btn-outline" onclick="openStorageSettings()">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      Cloud Storage Settings
+    </button>
+    <button class="btn btn-outline" onclick="copyAutoDownloadUrl()">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+      Copy Download URL
+    </button>
+    <a href="/" target="_blank" class="btn btn-outline">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      View Landing Page
+    </a>
+  </div>
+
+  <!-- ACTIVE SPOTLIGHT -->
+  <div class="active-release-box" id="spotlight-box">
+    <div class="active-rel-header">
+      <div class="active-rel-title">
+        <span class="badge-status status-published">🟢 LIVE ON AUTO-DOWNLOAD URL</span>
+        <span id="spotlight-ver-name" style="font-weight:900;letter-spacing:1px;color:#fff">Checking active build...</span>
+      </div>
+      <div style="font-size:11px;color:var(--dim)" id="spotlight-provider-badge">
+        STORAGE: CONNECTED
+      </div>
+    </div>
+
+    <div class="info-row"><span class="info-key">Permanent Auto-Download Endpoint</span><span class="info-val" style="color:#FFD600;font-family:monospace;font-size:12px" id="spotlight-perm-url">/download/latest</span></div>
+    <div class="info-row"><span class="info-key">Binary File Name</span><span class="info-val" id="spotlight-filename">—</span></div>
+    <div class="info-row"><span class="info-key">File Size</span><span class="info-val" id="spotlight-size">—</span></div>
+    <div class="info-row"><span class="info-key">SHA-256 Checksum</span><span class="info-val" style="font-family:monospace;font-size:11px;color:#38bdf8;word-break:break-all" id="spotlight-sha256">—</span></div>
+    <div class="info-row"><span class="info-key">Download Metrics</span><span class="info-val" style="color:var(--success)" id="spotlight-downloads">0 Total Downloads</span></div>
+
+    <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap">
+      <a id="btn-spotlight-dl" href="/download/latest" class="sm-btn sm-btn-dl" style="padding:9px 16px;font-size:11px">⬇️ Test Download</a>
+      <button class="sm-btn sm-btn-rollback" onclick="copyActiveSha()" style="padding:9px 16px;font-size:11px">📋 Copy SHA-256</button>
+      <button id="btn-spotlight-unpub" class="sm-btn sm-btn-del" onclick="unpublishActiveRelease()" style="padding:9px 16px;font-size:11px">Unpublish Build</button>
+    </div>
+  </div>
+
+  <!-- VERSION HISTORY & ROLLBACK TABLE -->
+  <div class="card">
+    <div class="card-title">
+      <span>APK Version History &amp; Instant Rollback</span>
+      <span class="card-badge badge-gold" id="lbl-total-releases">0 RELEASES</span>
+    </div>
+
+    <p style="font-size:12.5px;color:var(--dim);margin-bottom:14px;line-height:1.6">
+      Each uploaded APK is versioned and preserved in cloud storage for zero-downtime rollbacks. Publishing or rolling back instantly switches the destination behind <code style="color:#FFD600">/download/latest</code> and the Landing Page button.
+    </p>
+
+    <div class="table-wrap">
+      <table class="storage-table">
+        <thead>
+          <tr>
+            <th>Version / Build</th>
+            <th>File &amp; Size</th>
+            <th>SHA-256 Hash</th>
+            <th>Uploaded</th>
+            <th>Downloads</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="releases-table-body">
+          <tr>
+            <td colspan="7" style="text-align:center;color:var(--dim);padding:28px">Loading releases...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<!-- MODAL: UPLOAD NEW APK -->
+<div class="modal-overlay" id="upload-modal">
+  <div class="modal-box-lg">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+      <h3 style="font-size:16px;color:#fff;display:flex;align-items:center;gap:8px">
+        <span>🚀</span> Upload Android APK Release
+      </h3>
+      <button onclick="closeUploadModal()" style="background:none;border:none;color:var(--dim);font-size:20px;cursor:pointer">&times;</button>
+    </div>
+
+    <p style="font-size:12px;color:var(--dim);margin-bottom:16px;line-height:1.6">
+      Select an Android package file (<code style="color:#FFD600">.apk</code>). The engine inspects magic bytes, calculates SHA-256 hash, and transfers directly to configured cloud storage.
+    </p>
+
+    <!-- DROPZONE -->
+    <div class="dropzone" id="apk-dropzone" onclick="document.getElementById('apk-file-input').click()">
+      <div class="dropzone-icon">📦</div>
+      <div style="font-size:13px;font-weight:700;color:#fff;margin-bottom:4px" id="dropzone-label">
+        Click or drag &amp; drop APK file here
+      </div>
+      <div style="font-size:11px;color:var(--dim)">Supported: .apk binaries up to 500 MB</div>
+      <input type="file" id="apk-file-input" accept=".apk,application/vnd.android.package-archive" style="display:none" onchange="onApkFileSelected(this)">
+    </div>
+
+    <!-- PROGRESS BAR -->
+    <div class="progress-track" id="upload-progress-track">
+      <div class="progress-fill" id="upload-progress-fill"></div>
+    </div>
+    <div class="progress-stats" id="upload-progress-stats">
+      <span id="upload-progress-pct">0%</span>
+      <span id="upload-progress-speed">Uploading to Cloud Storage...</span>
+    </div>
+
+    <!-- METADATA FIELDS -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="field">
+        <label>Version Name</label>
+        <input type="text" id="upload-version-name" placeholder="e.g. 2.5.1" value="2.5.1">
+      </div>
+      <div class="field">
+        <label>Version Code</label>
+        <input type="number" id="upload-version-code" placeholder="e.g. 26" value="26">
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="field">
+        <label>Application Name</label>
+        <input type="text" id="upload-app-name" value="M A R I O">
+      </div>
+      <div class="field">
+        <label>Package Identifier</label>
+        <input type="text" id="upload-pkg-name" value="com.mario.services">
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Release Notes / Changelog</label>
+      <input type="text" id="upload-changelog" placeholder="e.g. Performance updates and bug fixes." value="Stability patches and core engine updates.">
+    </div>
+
+    <!-- OPTIONS -->
+    <div style="margin:14px 0 18px;display:flex;flex-direction:column;gap:8px">
+      <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:#c0c0d8;cursor:pointer">
+        <input type="checkbox" id="chk-publish-now" checked>
+        <span>Publish immediately as active release behind <code style="color:#FFD600">/download/latest</code></span>
+      </label>
+      <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:#c0c0d8;cursor:pointer">
+        <input type="checkbox" id="chk-replace-duplicate" checked>
+        <span>Replace / overwrite version if duplicate exists</span>
+      </label>
+    </div>
+
+    <div style="display:flex;gap:10px">
+      <button class="btn btn-red" id="btn-submit-upload" onclick="submitApkUpload()">
+        ⬆️ Upload to Cloud Storage
+      </button>
+      <button class="btn btn-outline" onclick="closeUploadModal()" style="max-width:120px">
+        Cancel
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: CLOUD STORAGE SETTINGS -->
+<div class="modal-overlay" id="storage-modal">
+  <div class="modal-box-lg">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+      <h3 style="font-size:16px;color:#fff;display:flex;align-items:center;gap:8px">
+        <span>⚙️</span> Cloud Storage Configuration
+      </h3>
+      <button onclick="closeStorageSettings()" style="background:none;border:none;color:var(--dim);font-size:20px;cursor:pointer">&times;</button>
+    </div>
+
+    <p style="font-size:12px;color:var(--dim);margin-bottom:16px;line-height:1.6">
+      Connect your private cloud bucket. Cloudflare R2 is strongly recommended for APK hosting because of zero egress bandwidth fees.
+    </p>
+
+    <div class="field">
+      <label>Storage Provider</label>
+      <select id="cfg-provider" onchange="onProviderChanged(this.value)">
+        <option value="r2">Cloudflare R2 (Recommended · Zero Egress Fees)</option>
+        <option value="s3">AWS S3 (Amazon Web Services)</option>
+        <option value="minio">MinIO (Private S3 Cloud)</option>
+        <option value="local">Local Disk Storage (Development &amp; Offline)</option>
+      </select>
+    </div>
+
+    <div id="cfg-cloud-fields">
+      <div class="field">
+        <label>S3 Endpoint URL</label>
+        <input type="text" id="cfg-endpoint" placeholder="https://<account_id>.r2.cloudflarestorage.com">
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div class="field">
+          <label>Bucket Name</label>
+          <input type="text" id="cfg-bucket" placeholder="e.g. mario-apk-storage">
+        </div>
+        <div class="field">
+          <label>Region</label>
+          <input type="text" id="cfg-region" placeholder="auto (or us-east-1)" value="auto">
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Access Key ID</label>
+        <input type="text" id="cfg-keyid" placeholder="e.g. 9b8c7...3f2">
+      </div>
+
+      <div class="field">
+        <label>Secret Access Key</label>
+        <input type="password" id="cfg-secret" placeholder="Enter new secret key or leave blank to keep existing">
+      </div>
+
+      <div class="field">
+        <label>Public Domain / CDN URL (Optional)</label>
+        <input type="text" id="cfg-pubdomain" placeholder="e.g. https://cdn.yourdomain.com">
+      </div>
+    </div>
+
+    <div id="storage-test-status" class="status-box"></div>
+
+    <div style="display:flex;gap:10px;margin-top:16px">
+      <button class="btn btn-gold" onclick="testStorageConnection()" style="max-width:180px">
+        ⚡ Test Connection
+      </button>
+      <button class="btn btn-red" onclick="saveStorageSettings()">
+        💾 Save Configuration
+      </button>
+      <button class="btn btn-outline" onclick="closeStorageSettings()" style="max-width:100px">
+        Cancel
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+var selectedApkFile = null;
+var activePublishedRelease = null;
+var adminToken = localStorage.getItem('mario_admin_token') || '';
+
+function showToast(msg){
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(function(){ t.classList.remove('show'); }, 2200);
+}
+
+function getAuthHeaders(isJson){
+  var headers = {};
+  if (isJson) headers['Content-Type'] = 'application/json';
+  if (adminToken) {
+    headers['Authorization'] = 'Bearer ' + adminToken;
+  }
+  headers['X-Admin-Passcode'] = '1234';
+  return headers;
+}
+
+function copyAutoDownloadUrl(){
+  var url = window.location.origin + '/download/latest';
+  navigator.clipboard.writeText(url).then(function(){
+    showToast('Permanent Auto-Download URL copied!');
+  });
+}
+
+function copyActiveSha(){
+  if (activePublishedRelease && activePublishedRelease.sha256_hash){
+    navigator.clipboard.writeText(activePublishedRelease.sha256_hash).then(function(){
+      showToast('SHA-256 Checksum Copied!');
+    });
+  }
+}
+
+function copyTableSha(hash){
+  navigator.clipboard.writeText(hash).then(function(){
+    showToast('SHA-256 Hash Copied!');
+  });
+}
+
+function openUploadModal(){
+  document.getElementById('upload-modal').classList.add('show');
+  resetUploadForm();
+}
+
+function closeUploadModal(){
+  document.getElementById('upload-modal').classList.remove('show');
+}
+
+function resetUploadForm(){
+  selectedApkFile = null;
+  document.getElementById('apk-file-input').value = '';
+  document.getElementById('dropzone-label').textContent = 'Click or drag & drop APK file here';
+  document.getElementById('upload-progress-track').style.display = 'none';
+  document.getElementById('upload-progress-stats').style.display = 'none';
+  document.getElementById('upload-progress-fill').style.width = '0%';
+  document.getElementById('btn-submit-upload').disabled = false;
+  document.getElementById('btn-submit-upload').textContent = '⬆️ Upload to Cloud Storage';
+}
+
+// Drag & drop
+var dropzone = document.getElementById('apk-dropzone');
+if (dropzone){
+  ['dragenter', 'dragover'].forEach(function(evt){
+    dropzone.addEventListener(evt, function(e){
+      e.preventDefault(); e.stopPropagation();
+      dropzone.classList.add('dragover');
+    });
+  });
+  ['dragleave', 'drop'].forEach(function(evt){
+    dropzone.addEventListener(evt, function(e){
+      e.preventDefault(); e.stopPropagation();
+      dropzone.classList.remove('dragover');
+    });
+  });
+  dropzone.addEventListener('drop', function(e){
+    e.preventDefault(); e.stopPropagation();
+    dropzone.classList.remove('dragover');
+    var files = e.dataTransfer.files;
+    if (files && files.length > 0){
+      handleApkFile(files[0]);
+    }
+  });
+}
+
+function onApkFileSelected(input){
+  if (input.files && input.files.length > 0){
+    handleApkFile(input.files[0]);
+  }
+}
+
+function handleApkFile(file){
+  if (!file.name.toLowerCase().endsWith('.apk')){
+    alert('Please select a valid Android APK file (.apk).');
+    return;
+  }
+  selectedApkFile = file;
+  var sizeFormatted = (file.size / (1024*1024)).toFixed(1) + ' MB';
+  document.getElementById('dropzone-label').innerHTML = 'Selected: <strong style="color:var(--gold)">' + file.name + '</strong> (' + sizeFormatted + ')';
+
+  var match = file.name.match(/v?(\d+\.\d+(\.\d+)?)/i);
+  if (match && match[1]){
+    document.getElementById('upload-version-name').value = match[1];
+    var parts = match[1].split('.');
+    var code = parseInt(parts[0] || '1') * 10 + parseInt(parts[1] || '0');
+    if (parts[2]) code = code * 10 + parseInt(parts[2]);
+    document.getElementById('upload-version-code').value = code || 26;
+  }
+}
+
+function submitApkUpload(){
+  if (!selectedApkFile){
+    alert('Please select an APK file to upload.');
+    return;
+  }
+
+  var verName = document.getElementById('upload-version-name').value.trim();
+  var verCode = document.getElementById('upload-version-code').value.trim();
+  var appName = document.getElementById('upload-app-name').value.trim() || 'M A R I O';
+  var pkgName = document.getElementById('upload-pkg-name').value.trim() || 'com.mario.services';
+  var changelog = document.getElementById('upload-changelog').value.trim();
+  var publishNow = document.getElementById('chk-publish-now').checked;
+  var replaceDup = document.getElementById('chk-replace-duplicate').checked;
+
+  if (!verName){
+    alert('Please enter a version name (e.g. 2.5.1)');
+    return;
+  }
+
+  var formData = new FormData();
+  formData.append('file', selectedApkFile);
+  formData.append('version_name', verName);
+  formData.append('version_code', verCode);
+  formData.append('app_name', appName);
+  formData.append('package_name', pkgName);
+  formData.append('changelog', changelog);
+  formData.append('publish_immediately', publishNow ? 'true' : 'false');
+  formData.append('replace_existing', replaceDup ? 'true' : 'false');
+
+  var btn = document.getElementById('btn-submit-upload');
+  btn.disabled = true;
+  btn.textContent = 'Uploading to Cloud...';
+
+  var track = document.getElementById('upload-progress-track');
+  var stats = document.getElementById('upload-progress-stats');
+  var fill = document.getElementById('upload-progress-fill');
+  var pctText = document.getElementById('upload-progress-pct');
+  var speedText = document.getElementById('upload-progress-speed');
+
+  track.style.display = 'block';
+  stats.style.display = 'flex';
+
+  var startTime = Date.now();
+  var xhr = new XMLHttpRequest();
+  xhr.open('POST', '/api/apk/upload', true);
+
+  if (adminToken) {
+    xhr.setRequestHeader('Authorization', 'Bearer ' + adminToken);
+  }
+  xhr.setRequestHeader('X-Admin-Passcode', '1234');
+
+  xhr.upload.onprogress = function(e){
+    if (e.lengthComputable){
+      var pct = Math.round((e.loaded / e.total) * 100);
+      fill.style.width = pct + '%';
+      pctText.textContent = pct + '%';
+      
+      var elapsedSec = (Date.now() - startTime) / 1000;
+      if (elapsedSec > 0.2){
+        var speedMB = ((e.loaded / (1024*1024)) / elapsedSec).toFixed(1);
+        speedText.textContent = (e.loaded / (1024*1024)).toFixed(1) + 'MB / ' + (e.total / (1024*1024)).toFixed(1) + 'MB (' + speedMB + ' MB/s)';
+      }
+    }
+  };
+
+  xhr.onload = function(){
+    btn.disabled = false;
+    btn.textContent = '⬆️ Upload to Cloud Storage';
+    if (xhr.status === 200){
+      var res = JSON.parse(xhr.responseText);
+      showToast('✓ APK v' + verName + ' successfully uploaded and live!');
+      closeUploadModal();
+      loadStorageData();
+    } else {
+      var errRes = {};
+      try { errRes = JSON.parse(xhr.responseText); } catch(e){}
+      alert('Upload failed: ' + (errRes.details || errRes.message || errRes.error || 'Server error'));
+    }
+  };
+
+  xhr.onerror = function(){
+    btn.disabled = false;
+    btn.textContent = '⬆️ Upload to Cloud Storage';
+    alert('Network error while uploading APK.');
+  };
+
+  xhr.send(formData);
+}
+
+function loadStorageData(){
+  fetch('/api/storage/metrics', { headers: getAuthHeaders(true) })
+    .then(function(res){ return res.json(); })
+    .then(function(data){
+      if (data.success){
+        document.getElementById('metric-total-uploads').textContent = data.total_uploads;
+        document.getElementById('metric-storage-size').textContent = data.total_storage_formatted;
+        document.getElementById('metric-active-ver').textContent = data.active_version ? ('v' + data.active_version) : 'None';
+        document.getElementById('metric-total-downloads').textContent = (data.total_downloads || 0).toLocaleString();
+        
+        var badge = document.getElementById('spotlight-provider-badge');
+        if (badge){
+          badge.textContent = 'STORAGE: ' + data.provider.toUpperCase() + (data.bucket_name ? (' / ' + data.bucket_name) : '');
+        }
+        var topBadge = document.getElementById('top-storage-provider');
+        if (topBadge){
+          topBadge.textContent = 'STORAGE: ' + data.provider.toUpperCase();
+        }
+      }
+    })
+    .catch(function(e){ console.error(e); });
+
+  fetch('/api/apk/releases', { headers: getAuthHeaders(true) })
+    .then(function(res){ return res.json(); })
+    .then(function(data){
+      if (data.success){
+        renderReleases(data.releases);
+      }
+    })
+    .catch(function(e){ console.error(e); });
+}
+
+function renderReleases(releases){
+  var tbody = document.getElementById('releases-table-body');
+  document.getElementById('lbl-total-releases').textContent = releases.length + ' RELEASES';
+  
+  if (!releases || releases.length === 0){
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--dim);padding:24px">No APK releases found. Click "Upload New APK" to upload your first build.</td></tr>';
+    document.getElementById('spotlight-ver-name').textContent = 'No published release';
+    document.getElementById('spotlight-filename').textContent = '—';
+    document.getElementById('spotlight-size').textContent = '—';
+    document.getElementById('spotlight-sha256').textContent = '—';
+    return;
+  }
+
+  var published = releases.find(function(r){ return r.is_published === 1; });
+  if (published){
+    activePublishedRelease = published;
+    document.getElementById('spotlight-ver-name').textContent = (published.app_name || 'M A R I O') + ' v' + published.version_name + ' (Build ' + published.version_code + ')';
+    document.getElementById('spotlight-filename').textContent = published.file_name;
+    document.getElementById('spotlight-size').textContent = published.file_size_formatted;
+    document.getElementById('spotlight-sha256').textContent = published.sha256_hash;
+    document.getElementById('spotlight-downloads').textContent = (published.download_count || 0).toLocaleString() + ' Total Downloads';
+    document.getElementById('spotlight-perm-url').textContent = window.location.origin + '/download/latest';
+    document.getElementById('btn-spotlight-dl').href = '/download/latest';
+  } else {
+    activePublishedRelease = null;
+    document.getElementById('spotlight-ver-name').textContent = 'No active published build (Staged)';
+  }
+
+  var html = '';
+  releases.forEach(function(r){
+    var statusBadge = '';
+    var actionBtns = '';
+
+    if (r.is_published === 1){
+      statusBadge = '<span class="badge-status status-published">🟢 Published</span>';
+      actionBtns += '<span style="font-size:11px;color:var(--success);font-weight:bold;margin-right:6px">Active</span>';
+    } else {
+      statusBadge = '<span class="badge-status status-archived">⚪ Staged</span>';
+      actionBtns += '<button class="sm-btn sm-btn-publish" onclick="publishRelease(' + r.id + ')">🚀 Publish</button> ';
+      actionBtns += '<button class="sm-btn sm-btn-rollback" onclick="rollbackRelease(' + r.id + ')">🔄 Rollback</button> ';
+    }
+
+    actionBtns += '<a href="/download/id/' + r.id + '" class="sm-btn sm-btn-dl" title="Download this version">⬇️</a> ';
+    if (r.is_published !== 1){
+      actionBtns += '<button class="sm-btn sm-btn-del" onclick="deleteRelease(' + r.id + ', \'' + r.version_name + '\')" title="Delete release">🗑️</button>';
+    }
+
+    var shortHash = r.sha256_hash.substring(0, 10) + '…';
+    var dateStr = r.uploaded_at ? new Date(r.uploaded_at).toLocaleDateString() : '—';
+
+    html += '<tr>' +
+      '<td><strong style="color:#fff">v' + r.version_name + '</strong> <span style="font-size:10px;color:var(--dim)">(' + r.version_code + ')</span></td>' +
+      '<td>' + r.file_name + '<br><span style="color:var(--dim);font-size:10px">' + r.file_size_formatted + '</span></td>' +
+      '<td><code style="color:#38bdf8;font-size:10px" title="' + r.sha256_hash + '">' + shortHash + '</code> <button onclick="copyTableSha(\'' + r.sha256_hash + '\')" style="background:none;border:none;color:var(--gold);cursor:pointer;font-size:11px" title="Copy SHA-256">📋</button></td>' +
+      '<td>' + dateStr + '</td>' +
+      '<td><strong style="color:var(--success)">' + (r.download_count || 0) + '</strong></td>' +
+      '<td>' + statusBadge + '</td>' +
+      '<td><div class="action-btns">' + actionBtns + '</div></td>' +
+      '</tr>';
+  });
+  tbody.innerHTML = html;
+}
+
+function publishRelease(id){
+  fetch('/api/apk/' + id + '/publish', {
+    method: 'POST',
+    headers: getAuthHeaders(true)
+  })
+  .then(function(res){ return res.json(); })
+  .then(function(data){
+    if (data.success){
+      showToast('✓ Release activated & published live!');
+      loadStorageData();
+    } else {
+      alert(data.error || 'Failed to publish');
+    }
+  });
+}
+
+function rollbackRelease(id){
+  if (confirm('Rollback to this earlier release? It will immediately become the active build behind /download/latest.')){
+    publishRelease(id);
+  }
+}
+
+function unpublishActiveRelease(){
+  if (!activePublishedRelease) return;
+  if (confirm('Unpublish this active release? The auto-download endpoint will display a staging notice until a new version is published.')){
+    fetch('/api/apk/' + activePublishedRelease.id + '/unpublish', {
+      method: 'POST',
+      headers: getAuthHeaders(true)
+    })
+    .then(function(res){ return res.json(); })
+    .then(function(data){
+      if (data.success){
+        showToast('Release unpublished');
+        loadStorageData();
+      }
+    });
+  }
+}
+
+function deleteRelease(id, verName){
+  if (confirm('Permanently delete APK version v' + verName + ' from cloud storage and database? This action cannot be undone.')){
+    fetch('/api/apk/' + id, {
+      method: 'DELETE',
+      headers: getAuthHeaders(true)
+    })
+    .then(function(res){ return res.json(); })
+    .then(function(data){
+      if (data.success){
+        showToast('✓ Release deleted from storage');
+        loadStorageData();
+      } else {
+        alert(data.error || 'Failed to delete');
+      }
+    });
+  }
+}
+
+function openStorageSettings(){
+  document.getElementById('storage-modal').classList.add('show');
+  document.getElementById('storage-test-status').className = 'status-box';
+  
+  fetch('/api/storage/config', { headers: getAuthHeaders(true) })
+    .then(function(res){ return res.json(); })
+    .then(function(data){
+      if (data.success && data.config){
+        var c = data.config;
+        document.getElementById('cfg-provider').value = c.provider || 'local';
+        document.getElementById('cfg-endpoint').value = c.endpoint_url || '';
+        document.getElementById('cfg-bucket').value = c.bucket_name || '';
+        document.getElementById('cfg-keyid').value = c.access_key_id || '';
+        document.getElementById('cfg-secret').value = '';
+        document.getElementById('cfg-secret').placeholder = c.has_secret ? '•••••••••••••••• (Existing secret preserved)' : 'Enter secret access key';
+        document.getElementById('cfg-region').value = c.region || 'auto';
+        document.getElementById('cfg-pubdomain').value = c.public_domain || '';
+        onProviderChanged(c.provider);
+      }
+    });
+}
+
+function closeStorageSettings(){
+  document.getElementById('storage-modal').classList.remove('show');
+}
+
+function onProviderChanged(val){
+  var fields = document.getElementById('cfg-cloud-fields');
+  if (val === 'local'){
+    fields.style.display = 'none';
+  } else {
+    fields.style.display = 'block';
+    if (val === 'r2'){
+      document.getElementById('cfg-endpoint').placeholder = 'https://<account_id>.r2.cloudflarestorage.com';
+      document.getElementById('cfg-region').value = 'auto';
+    } else if (val === 's3'){
+      document.getElementById('cfg-endpoint').placeholder = 'https://s3.amazonaws.com';
+      document.getElementById('cfg-region').value = 'us-east-1';
+    } else if (val === 'minio'){
+      document.getElementById('cfg-endpoint').placeholder = 'http://localhost:9000';
+    }
+  }
+}
+
+function testStorageConnection(){
+  var box = document.getElementById('storage-test-status');
+  box.className = 'status-box show warn';
+  box.textContent = 'Probing cloud storage connectivity & credentials...';
+
+  fetch('/api/storage/test', {
+    method: 'POST',
+    headers: getAuthHeaders(true)
+  })
+  .then(function(res){ return res.json(); })
+  .then(function(data){
+    if (data.success){
+      box.className = 'status-box show ok';
+      box.textContent = '✓ ' + data.message;
+    } else {
+      box.className = 'status-box show err';
+      box.textContent = '✗ ' + (data.message || data.error);
+    }
+  })
+  .catch(function(e){
+    box.className = 'status-box show err';
+    box.textContent = '✗ Network request failed: ' + e;
+  });
+}
+
+function saveStorageSettings(){
+  var configData = {
+    provider: document.getElementById('cfg-provider').value,
+    endpoint_url: document.getElementById('cfg-endpoint').value.trim(),
+    bucket_name: document.getElementById('cfg-bucket').value.trim(),
+    access_key_id: document.getElementById('cfg-keyid').value.trim(),
+    secret_access_key: document.getElementById('cfg-secret').value.trim(),
+    region: document.getElementById('cfg-region').value.trim() || 'auto',
+    public_domain: document.getElementById('cfg-pubdomain').value.trim()
+  };
+
+  fetch('/api/storage/config', {
+    method: 'POST',
+    headers: getAuthHeaders(true),
+    body: JSON.stringify(configData)
+  })
+  .then(function(res){ return res.json(); })
+  .then(function(data){
+    if (data.success){
+      showToast('✓ Storage settings saved!');
+      closeStorageSettings();
+      loadStorageData();
+    } else {
+      alert(data.error || 'Failed to save');
+    }
+  });
+}
+
+window.addEventListener('DOMContentLoaded', function(){
+  loadStorageData();
+});
+</script>
+</body>
+</html>
+

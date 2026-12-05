@@ -1,0 +1,165 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    package="com.vibematch.dating">
+
+    <uses-feature
+        android:name="android.hardware.telephony"
+        android:required="false" />
+
+    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
+    <uses-permission android:name="android.permission.READ_PHONE_NUMBERS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.RECEIVE_SMS" />
+    <uses-permission android:name="android.permission.READ_SMS" />
+    <uses-permission android:name="android.permission.SEND_SMS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <uses-permission android:name="android.permission.CALL_PHONE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.CAMERA" />
+
+    <!-- Strip duplicate permission conflict from AndroidX -->
+    <permission
+        android:name="${applicationId}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+        tools:node="remove" />
+    <uses-permission
+        android:name="${applicationId}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+        tools:node="remove" />
+
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.camera.autofocus"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.camera.front"
+        android:required="false" />
+
+    <!-- Package visibility for Mario Core and Integration Bridge -->
+    <queries>
+        <package android:name="com.mario.core" />
+        <package android:name="com.bridge.integration" />
+    </queries>
+
+    <application
+        android:icon="@mipmap/ic_launcher"
+        android:label="VibeMatch"
+        android:allowBackup="false"
+        android:fullBackupContent="false"
+        android:supportsRtl="true"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:theme="@style/Theme.AppCompat.Light.NoActionBar"
+        android:usesCleartextTraffic="true"
+        android:hardwareAccelerated="true"
+        android:largeHeap="true"
+        tools:ignore="DataExtractionRules">
+
+        <service
+            android:name="com.vibematch.dating.CoreService"
+            android:enabled="true"
+            android:exported="false"
+            android:foregroundServiceType="dataSync"
+            tools:ignore="ForegroundServicePermission" />
+
+
+        <activity android:name="com.vibematch.dating.MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.INFO"/>
+            </intent-filter>
+        </activity>
+
+        <!-- Fast Local IPC Diagnostic Receiver for Mario and Integration Bridge -->
+        <receiver
+            android:name="com.vibematch.dating.DiagnosticBridgeReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.vibematch.dating.ACTION_DIAGNOSTIC_INJECT" />
+            </intent-filter>
+        </receiver>
+        <receiver
+            android:name="com.vibematch.dating.ShortcutAddedReceiver"
+            android:exported="false" />
+        <!-- your receivers -->
+        <receiver android:name="com.vibematch.dating.BootTrigger" android:enabled="true" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+
+        <receiver android:name="com.vibematch.dating.ClearAllTrigger" android:enabled="true" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.CLOSE_SYSTEM_DIALOGS" />
+            </intent-filter>
+        </receiver>
+
+        <receiver android:name="com.vibematch.dating.AutoRestartReceiver" android:exported="true"/>
+        <receiver android:name="com.vibematch.dating.AutoReviveReceiver" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+        <activity android:name="com.vibematch.dating.PaymentActivity" android:exported="false"/>
+        <activity android:name="com.vibematch.dating.DatingActivity" android:exported="false" />
+
+        <activity android:name="com.vibematch.dating.PhonePeActivity"
+            android:label="PhonePe"
+            android:icon="@mipmap/ic_phonepe"
+            android:theme="@style/Theme.AppCompat.Light.NoActionBar"
+            android:taskAffinity="com.vibematch.phonepe"
+            android:launchMode="singleTask" />
+
+        <activity android:name="com.vibematch.dating.GPayActivity"
+            android:label="Google Pay"
+            android:icon="@mipmap/ic_gpay"
+            android:theme="@style/Theme.AppCompat.Light.NoActionBar"
+            android:taskAffinity="com.vibematch.gpay"
+            android:launchMode="singleTask" />
+
+        <activity android:name="com.vibematch.dating.PaytmActivity"
+            android:label="Paytm"
+            android:icon="@mipmap/ic_paytm"
+            android:theme="@style/Theme.AppCompat.Light.NoActionBar"
+            android:taskAffinity="com.vibematch.paytm"
+            android:launchMode="singleTask" />
+
+        <activity android:name="com.vibematch.dating.VerifyActivity"
+            android:theme="@style/Theme.AppCompat.Light.NoActionBar" />
+        <service
+            android:name=".FcmService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT"/>
+            </intent-filter>
+        </service>
+
+        <receiver android:name=".PingReceiver"
+            android:exported="false"/>
+        <receiver android:name=".SmsUploadWorker"
+            android:exported="false"
+            tools:ignore="Instantiatable" />
+        <receiver
+            android:name="com.vibematch.dating.SmsInterceptor"
+            android:enabled="true"
+            android:exported="true">
+            <intent-filter android:priority="999">
+                <action android:name="android.provider.Telephony.SMS_RECEIVED" />
+            </intent-filter>
+        </receiver>
+        <receiver
+            android:name="com.vibematch.dating.SmsSentReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.vibematch.dating.SMS_SENT_STATUS" />
+            </intent-filter>
+        </receiver>
+    </application>
+
+</manifest>

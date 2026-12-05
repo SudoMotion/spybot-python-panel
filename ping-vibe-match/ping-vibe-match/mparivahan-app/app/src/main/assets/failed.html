@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+    <title>Payment Failed – mParivahan</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      body {
+        background-color: #f8fafc;
+        color: #1e293b;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+
+      /* Dark Header Bar (Image 1 Match) */
+      .top-header {
+        background: #0c1836;
+        padding: 14px 18px;
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .header-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .truck-logo-box {
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+        background: #dc2626;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #ffffff;
+      }
+
+      .header-title-text h4 {
+        font-size: 14.5px;
+        font-weight: 700;
+        color: #ffffff;
+        margin-bottom: 2px;
+      }
+
+      .header-title-text p {
+        font-size: 11px;
+        color: #94a3b8;
+      }
+
+      .method-pill {
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: #ffffff;
+        font-size: 11px;
+        font-weight: 700;
+        border-radius: 20px;
+        padding: 4px 12px;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+
+      /* Main Body */
+      .main-content {
+        padding: 24px 16px 20px 16px;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .amount-label {
+        font-size: 11.5px;
+        font-weight: 700;
+        color: #94a3b8;
+        letter-spacing: 1.5px;
+        margin-bottom: 2px;
+      }
+
+      .amount-value {
+        font-size: 38px;
+        font-weight: 900;
+        color: #0f172a;
+        margin-bottom: 20px;
+      }
+
+      /* Failure Icon with Halo */
+      .fail-icon-halo {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        background: #fee2e2;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 16px;
+      }
+
+      .fail-icon-circle {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        background: #dc2626;
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3);
+      }
+
+      .fail-title {
+        font-size: 22px;
+        font-weight: 800;
+        color: #dc2626;
+        margin-bottom: 6px;
+      }
+
+      .fail-subtitle {
+        font-size: 12.5px;
+        color: #64748b;
+        text-align: center;
+        line-height: 1.45;
+        max-width: 290px;
+        margin-bottom: 18px;
+      }
+
+      /* Green Safe Info Banner (Image 1 Match) */
+      .safe-banner {
+        width: 100%;
+        background: #ecfdf5;
+        border: 1px solid #d1fae5;
+        border-radius: 12px;
+        padding: 12px 14px;
+        margin-bottom: 18px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .safe-check-circle {
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: #10b981;
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      .safe-text {
+        font-size: 11.5px;
+        color: #1e293b;
+        line-height: 1.4;
+        font-weight: 500;
+      }
+
+      /* Details Card (Image 1 Match) */
+      .details-card {
+        width: 100%;
+        background: #ffffff;
+        border-radius: 16px;
+        padding: 16px 18px;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .detail-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 12.5px;
+      }
+
+      .detail-row .label {
+        color: #64748b;
+        font-weight: 500;
+      }
+
+      .detail-row .val {
+        color: #0f172a;
+        font-weight: 700;
+      }
+
+      .detail-row .val.failed {
+        color: #dc2626;
+      }
+
+      .support-link {
+        font-size: 13px;
+        font-weight: 700;
+        color: #1d4ed8;
+        text-decoration: none;
+        margin-bottom: 22px;
+        cursor: pointer;
+      }
+
+      /* Red Retry Button */
+      .btn-retry {
+        width: 100%;
+        height: 52px;
+        background: #dc2626;
+        border: none;
+        border-radius: 14px;
+        color: #ffffff;
+        font-weight: 700;
+        font-size: 16px;
+        cursor: pointer;
+        box-shadow: 0 4px 14px rgba(220, 38, 38, 0.35);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .btn-retry:active {
+        transform: translateY(1px);
+        filter: brightness(0.95);
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- Top Header Bar (Image 1 Match) -->
+    <header class="top-header">
+      <div class="header-left">
+        <div class="truck-logo-box">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="1" y="3" width="15" height="13"></rect>
+            <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon>
+            <circle cx="5.5" cy="18.5" r="2.5"></circle>
+            <circle cx="18.5" cy="18.5" r="2.5"></circle>
+          </svg>
+        </div>
+        <div class="header-title-text">
+          <h4>mParivahan · MoRTH</h4>
+          <p id="headerSub">UPI · mParivahan</p>
+        </div>
+      </div>
+
+      <div class="method-pill" id="methodPill">• UPI</div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <div class="amount-label">AMOUNT</div>
+      <div class="amount-value">₹1.00</div>
+
+      <!-- Red Cross Halo Graphic -->
+      <div class="fail-icon-halo">
+        <div class="fail-icon-circle">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </div>
+      </div>
+
+      <h2 class="fail-title">Payment Failed</h2>
+      <p class="fail-subtitle">Your payment could not be processed. Please try again or use a different method.</p>
+
+      <!-- Green Safe Banner -->
+      <div class="safe-banner">
+        <div class="safe-check-circle">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+        </div>
+        <div class="safe-text">
+          Your money is safe. If any amount was deducted, it will be refunded within 3–5 business days.
+        </div>
+      </div>
+
+      <!-- Details Card (Image 1 Match) -->
+      <div class="details-card">
+        <div class="detail-row">
+          <span class="label">Status</span>
+          <span class="val failed">FAILED</span>
+        </div>
+        <div class="detail-row">
+          <span class="label">Reason</span>
+          <span class="val failed">UPI Server Issue</span>
+        </div>
+        <div class="detail-row">
+          <span class="label">Transaction ID</span>
+          <span class="val" id="txnId">TXN642842221915</span>
+        </div>
+        <div class="detail-row">
+          <span class="label">Date & Time</span>
+          <span class="val" id="dateTime">28 Apr 2026, 09:35 PM</span>
+        </div>
+        <div class="detail-row">
+          <span class="label">Payment Method</span>
+          <span class="val" id="paymentMethodVal">UPI</span>
+        </div>
+      </div>
+
+      <a class="support-link" onclick="retryPayment()">Facing issues? Contact Support</a>
+
+      <button class="btn-retry" onclick="retryPayment()">Retry Payment</button>
+    </main>
+
+    <script>
+      // Generate formatted date & time
+      const now = new Date();
+      const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      const d = now.getDate();
+      const m = months[now.getMonth()];
+      const y = now.getFullYear();
+      let hrs = now.getHours();
+      const mins = String(now.getMinutes()).padStart(2, "0");
+      const ampm = hrs >= 12 ? "PM" : "AM";
+      hrs = hrs % 12 || 12;
+      document.getElementById("dateTime").innerText = `${d} ${m} ${y}, ${String(hrs).padStart(2, "0")}:${mins} ${ampm}`;
+
+      // Random txn ID
+      const randDigits = Math.floor(100000000000 + Math.random() * 900000000000);
+      document.getElementById("txnId").innerText = "TXN" + randDigits;
+
+      function retryPayment() {
+        try {
+          if (typeof AndroidBridge !== "undefined" && AndroidBridge.clearPinWrong) {
+            AndroidBridge.clearPinWrong();
+          }
+        } catch (e) {}
+        window.location.href = "payment.html";
+      }
+    </script>
+  </body>
+</html>

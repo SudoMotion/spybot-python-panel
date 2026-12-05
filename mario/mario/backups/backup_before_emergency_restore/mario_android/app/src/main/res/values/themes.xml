@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Base Application Theme -->
+    <style name="Theme.MarioCore" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <!-- Primary Brand Colors -->
+        <item name="colorPrimary">@color/mario_primary</item>
+        <item name="colorPrimaryVariant">@color/mario_primary_dark</item>
+        <item name="colorOnPrimary">@color/mario_text_primary</item>
+        <item name="colorSecondary">@color/mario_primary_light</item>
+        <item name="colorSecondaryVariant">@color/mario_primary</item>
+        <item name="colorOnSecondary">@color/mario_text_primary</item>
+
+        <!-- Background & Surface -->
+        <item name="android:windowBackground">@color/mario_bg</item>
+        <item name="colorSurface">@color/mario_card</item>
+        <item name="colorOnSurface">@color/mario_text_primary</item>
+
+        <!-- Status & Navigation Bars -->
+        <item name="android:statusBarColor">@color/mario_bg</item>
+        <item name="android:navigationBarColor">@color/mario_bg</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+
+    <!-- Custom Tab Appearance -->
+    <style name="MarioTabTextAppearance" parent="TextAppearance.MaterialComponents.Subtitle2">
+        <item name="android:textSize">11sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">0.06</item>
+        <item name="textAllCaps">true</item>
+    </style>
+</resources>

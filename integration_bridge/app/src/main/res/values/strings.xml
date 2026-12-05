@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Integration Bridge</string>
+    <string name="header_subtitle">Local IPC Test &amp; Verification Console</string>
+    <string name="btn_start_test">START SUITE</string>
+    <string name="btn_stop_test">STOP SUITE</string>
+    <string name="btn_single_shot">DISPATCH ONCE</string>
+    <string name="btn_clear_logs">CLEAR LOGS</string>
+    <string name="btn_refresh_status">PROBE STATUS</string>
+    <string name="title_mario_card">MARIO CORE CONNECTOR</string>
+    <string name="title_vibematch_card">VIBEMATCH CONNECTOR</string>
+    <string name="terminal_header">LIVE REAL-TIME TELEMETRY STREAM</string>
+</resources>

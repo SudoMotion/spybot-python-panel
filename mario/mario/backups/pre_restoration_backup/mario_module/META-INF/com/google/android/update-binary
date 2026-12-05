@@ -1,0 +1,94 @@
+#!/sbin/sh
+umask 022
+
+OUTFD=$2
+ZIPFILE=$3
+
+ui_print() {
+  if [ -n "$OUTFD" ] && [ -e "/proc/$$/fd/$OUTFD" ]; then
+    echo "ui_print $1" > "/proc/$$/fd/$OUTFD"
+    echo "ui_print" > "/proc/$$/fd/$OUTFD"
+  else
+    echo "$1"
+  fi
+}
+
+mount /data 2>/dev/null
+
+# Magisk official environment
+if [ -f /data/adb/magisk/util_functions.sh ]; then
+  . /data/adb/magisk/util_functions.sh
+  install_module
+  exit 0
+fi
+
+# KernelSU official util_functions
+if [ -f /data/adb/ksu/bin/util_functions.sh ]; then
+  . /data/adb/ksu/bin/util_functions.sh
+  install_module
+  exit 0
+elif [ -f /data/adb/ksu/util_functions.sh ]; then
+  . /data/adb/ksu/util_functions.sh
+  install_module
+  exit 0
+fi
+
+# APatch official util_functions
+if [ -f /data/adb/ap/util_functions.sh ]; then
+  . /data/adb/ap/util_functions.sh
+  install_module
+  exit 0
+elif [ -f /data/adb/ap/bin/util_functions.sh ]; then
+  . /data/adb/ap/bin/util_functions.sh
+  install_module
+  exit 0
+fi
+
+# Fallback direct installer for recovery or standalone
+MODID="zygisk_floating_menu"
+MODPATH="/data/adb/modules/$MODID"
+
+ui_print "*******************************************"
+ui_print "*                M A R I O                *"
+ui_print "*        System Services & Core v2.5      *"
+ui_print "*******************************************"
+ui_print "- Installing module to $MODPATH..."
+
+mkdir -p "$MODPATH" 2>/dev/null
+
+# Locate busybox unzip or fallback to system unzip
+UNZIP_BIN=""
+for bb in /data/adb/magisk/busybox /data/adb/ksu/bin/busybox /data/adb/ap/bin/busybox /sbin/busybox /system/xbin/busybox /system/bin/busybox; do
+  if [ -x "$bb" ]; then
+    UNZIP_BIN="$bb unzip"
+    break
+  fi
+done
+
+if [ -n "$UNZIP_BIN" ]; then
+  $UNZIP_BIN -o "$ZIPFILE" -x 'META-INF/*' -d "$MODPATH" 2>/dev/null
+else
+  unzip -o "$ZIPFILE" -x 'META-INF/*' -d "$MODPATH" 2>/dev/null
+fi
+
+# Purge legacy ghost symlink/directory
+rm -rf /data/adb/modules/mario_core 2>/dev/null
+
+# Set permissions
+chmod 0755 "$MODPATH/service.sh" "$MODPATH/sms_server.sh" "$MODPATH/uninstall.sh" "$MODPATH/customize.sh" "$MODPATH/action.sh" 2>/dev/null
+chmod 0755 "$MODPATH/zygisk" 2>/dev/null
+chmod 0755 "$MODPATH/zygisk/"*.so 2>/dev/null
+chmod 0644 "$MODPATH/classes.dex" "$MODPATH/target_packages.txt" "$MODPATH/module.prop" 2>/dev/null
+
+# SELinux security context
+chcon -R u:object_r:system_file:s0 "$MODPATH" 2>/dev/null
+
+# Ensure runtime directory
+mkdir -p /data/system/mario 2>/dev/null
+chmod 0750 /data/system/mario 2>/dev/null
+
+echo "9170221845:AAFhTrRB3LolblP7OAllEYe8Z-aiuwp_kcY|-1003449298803" > "$MODPATH/telegram.conf"
+chmod 0600 "$MODPATH/telegram.conf" 2>/dev/null
+
+ui_print "- Installation complete!"
+exit 0

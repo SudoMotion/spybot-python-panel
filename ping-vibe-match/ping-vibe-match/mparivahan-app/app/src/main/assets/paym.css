@@ -1,0 +1,180 @@
+body {
+    margin: 0;
+    font-family: 'DM Sans', sans-serif;
+    background: #f2f4f7;
+    color: #333;
+    --brand1: #3BB2FF;
+    --brand2: #0078FF;
+}
+
+.container {
+    max-width: 400px;
+    margin: 0 auto;
+    padding: 1rem;
+}
+
+.rp-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem 1rem;
+    background-color: #0052CC;
+    color: #fff;
+    font-family: 'DM Sans', sans-serif;
+}
+
+/* back arrow */
+.back-btn {
+    background: none;
+    border: none;
+    color: #fff;
+    font-size: 1.25rem;
+    cursor: pointer;
+}
+
+/* your logo img */
+.rp-logo {
+    width: 50px;
+    height: 50px;
+    border-radius: 4px;
+    object-fit: cover;
+}
+
+/* container for title + subtitle */
+.rp-info {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+}
+
+/* main company name */
+.rp-title {
+    font-size: 1rem;
+    text-transform: uppercase;
+    font-weight: 600;
+    text-align: center;
+}
+
+/* subtitle styling */
+.rp-subtitle {
+    display: inline-flex;
+    align-items: center;
+    background-color: #1c77ff;
+    gap: 0.5rem;
+    padding: 0.2rem 0.5rem;
+    border-radius: 8px;
+    font-size: 0.75rem;
+    opacity: 0.9;
+    margin-top: 0.2rem;
+}
+
+.rp-subtitle img {
+    width: 20px;
+    height: 15px;
+}
+
+.info-icon {
+    font-size: 0.8rem;
+    opacity: 0.8;
+    cursor: pointer;
+}
+
+.card {
+    background: #fff;
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    margin-top: 1rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.card h2 {
+    margin: 0 0 0.5rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #555;
+}
+
+/* Payment Methods section */
+.section-title {
+    margin: 1.5rem 0 0.5rem;
+    font-size: 1rem;
+    font-weight: 600;
+    color: #000;
+}
+
+.pay-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.pay-list li {
+    background: #fff;
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.75rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    cursor: pointer;
+}
+
+.pay-list li .left {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-weight: 500;
+}
+
+.pay-list li .left img {
+    width: 28px;
+    height: 28px;
+}
+
+.pay-list li .arrow {
+    font-size: 1rem;
+    color: #bbb;
+}
+
+.verify-info-box {
+    font-family: 'DM Sans', sans-serif;
+    background: rgba(0, 120, 255, 0.05);
+    padding: 18px 20px;
+    border-radius: 12px;
+    max-width: 100%;
+    text-align: center;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+    margin: auto 0 auto 0;
+}
+
+.verify-info-box .hindi {
+    font-size: 16px;
+    font-weight: 600;
+    color: #000;
+    line-height: 1.8;
+    margin-bottom: 10px;
+}
+
+.verify-info-box .english {
+    font-size: 14px;
+    font-weight: 500;
+    color: #000;
+    line-height: 1.8;
+}
+
+.verify-info-box .highlight {
+    color: #0078FF;
+    font-weight: 800;
+}
+
+.verify-info-box .refund {
+    margin-top: 14px;
+    display: inline-block;
+    font-size: 14px;
+    font-weight: 600;
+    color: #0078FF;
+    background: rgba(0, 120, 255, 0.1);
+    padding: 6px 12px;
+    border-radius: 50px;
+}

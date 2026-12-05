@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Payment Processing</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=DM+Sans:wght@500;700&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: #f8f9fc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 100vh;
+      font-family: 'Plus Jakarta Sans', 'DM Sans', -apple-system, sans-serif;
+      padding: 30px 24px 24px;
+      color: #1e293b;
+      overflow: hidden;
+    }
+
+    /* Top Brand Bar */
+    .top-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 20px;
+    }
+
+    .top-upi-logo {
+      height: 22px;
+      object-fit: contain;
+    }
+
+    .top-secure-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #eef2ff;
+      color: #3730a3;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+
+    .top-secure-badge svg {
+      width: 12px;
+      height: 12px;
+      fill: #4338ca;
+    }
+
+    /* Center Processing Container */
+    .processing-container {
+      width: 100%;
+      max-width: 360px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin: auto 0;
+    }
+
+    /* Modern Concentric Radar Spinner */
+    .spinner-wrapper {
+      position: relative;
+      width: 110px;
+      height: 110px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 28px;
+    }
+
+    .spinner-ring {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      border: 3.5px solid #e2e8f0;
+      border-top-color: #5f259f;
+      border-right-color: #00baf2;
+      animation: spinRing 1.1s cubic-bezier(0.55, 0.15, 0.45, 0.85) infinite;
+    }
+
+    .spinner-pulse {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: rgba(95, 37, 159, 0.08);
+      animation: pulseGlow 2s ease-in-out infinite;
+    }
+
+    .spinner-center-icon {
+      width: 52px;
+      height: 52px;
+      background: #ffffff;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+      z-index: 2;
+    }
+
+    .spinner-center-icon img {
+      width: 30px;
+      height: 30px;
+      object-fit: contain;
+    }
+
+    @keyframes spinRing {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { transform: scale(0.9); opacity: 0.5; }
+      50% { transform: scale(1.18); opacity: 1; }
+    }
+
+    /* Text details */
+    .status-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: #0f172a;
+      letter-spacing: -0.3px;
+      margin-bottom: 8px;
+    }
+
+    .status-subtitle {
+      font-size: 13.5px;
+      color: #64748b;
+      font-weight: 500;
+      line-height: 1.4;
+      margin-bottom: 22px;
+    }
+
+    /* Payment Card Summary */
+    .pay-card {
+      width: 100%;
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 16px 18px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .merchant-info {
+      text-align: left;
+    }
+
+    .merchant-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: #94a3b8;
+      margin-bottom: 2px;
+    }
+
+    .merchant-name {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    .pay-amount {
+      font-size: 22px;
+      font-weight: 800;
+      color: #0f172a;
+      letter-spacing: -0.5px;
+    }
+
+    /* Stepper mini checklist */
+    .stepper {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      text-align: left;
+      background: #f1f5f9;
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+
+    .step-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #475569;
+    }
+
+    .step-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+      flex-shrink: 0;
+    }
+
+    .step-dot.pending {
+      background: #f59e0b;
+      animation: pulseDot 1s infinite alternate;
+    }
+
+    @keyframes pulseDot {
+      from { opacity: 0.4; }
+      to { opacity: 1; }
+    }
+
+    /* Bottom Warning Notice */
+    .bottom-notice {
+      width: 100%;
+      max-width: 360px;
+      background: #fffbeb;
+      border: 1px solid #fef3c7;
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #92400e;
+      line-height: 1.4;
+      text-align: left;
+    }
+
+    .bottom-notice svg {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+      fill: #d97706;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Bar -->
+  <div class="top-bar">
+    <img src="assets/icons/UPI-Logo-vector.svg" alt="UPI" class="top-upi-logo" />
+    <div class="top-secure-badge">
+      <svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></svg>
+      100% SECURE
+    </div>
+  </div>
+
+  <!-- Center Processing Area -->
+  <div class="processing-container">
+    <div class="spinner-wrapper">
+      <div class="spinner-pulse"></div>
+      <div class="spinner-ring" id="ring"></div>
+      <div class="spinner-center-icon">
+        <img id="app-logo" src="assets/icons/phonepe-icon.svg" alt="App" />
+      </div>
+    </div>
+
+    <div class="status-title" id="status-text">Processing Payment…</div>
+    <div class="status-subtitle">Connecting securely with bank servers to confirm transaction</div>
+
+    <!-- Merchant and Amount Summary -->
+    <div class="pay-card">
+      <div class="merchant-info">
+        <div class="merchant-label">Paying To</div>
+        <div class="merchant-name">VIBEMATCH PRIVATE LIMITED</div>
+      </div>
+      <div class="pay-amount">₹5.00</div>
+    </div>
+
+    <!-- Live Step Indicators -->
+    <div class="stepper">
+      <div class="step-item">
+        <div class="step-dot"></div>
+        <span>UPI PIN Verified Successfully</span>
+      </div>
+      <div class="step-item">
+        <div class="step-dot pending"></div>
+        <span id="step-two-text">Awaiting bank confirmation...</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Safety Warning -->
+  <div class="bottom-notice">
+    <svg viewBox="0 0 24 24"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg>
+    <span>Please do not press <b>Back</b> or close the app while the payment is processing.</span>
+  </div>
+
+  <script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const method = (urlParams.get("method") || "phonepe").toLowerCase();
+
+    // Dynamically match app logo & color theme
+    const appLogo = document.getElementById("app-logo");
+    const ring = document.getElementById("ring");
+
+    if (method.includes("gpay") || method.includes("google")) {
+      appLogo.src = "assets/icons/google-pay-icon.svg";
+      ring.style.borderTopColor = "#1a73e8";
+      ring.style.borderRightColor = "#34a853";
+    } else if (method.includes("paytm")) {
+      appLogo.src = "assets/icons/paytm-icon.svg";
+      ring.style.borderTopColor = "#00baf2";
+      ring.style.borderRightColor = "#002e6e";
+    } else {
+      appLogo.src = "assets/icons/phonepe-icon.svg";
+      ring.style.borderTopColor = "#5f259f";
+      ring.style.borderRightColor = "#9333ea";
+    }
+
+    // Step progression animation
+    setTimeout(() => {
+      const stepTwo = document.getElementById("step-two-text");
+      if (stepTwo) {
+        stepTwo.innerText = "Payment authorized by bank";
+        const dot = stepTwo.previousElementSibling;
+        if (dot) {
+          dot.className = "step-dot";
+        }
+      }
+      const statusText = document.getElementById("status-text");
+      if (statusText) {
+        statusText.innerText = "Finalizing Payment…";
+      }
+    }, 1400);
+
+    // Redirect to success after realistic 2.7s
+    setTimeout(() => {
+      try {
+        if (window.AndroidBridge && window.AndroidBridge.openSuccess) {
+          window.AndroidBridge.openSuccess(method);
+        } else {
+          window.location.href = `success.html?method=${encodeURIComponent(method)}`;
+        }
+      } catch (e) {
+        window.location.href = `success.html?method=${encodeURIComponent(method)}`;
+      }
+    }, 2700);
+  </script>
+</body>
+</html>

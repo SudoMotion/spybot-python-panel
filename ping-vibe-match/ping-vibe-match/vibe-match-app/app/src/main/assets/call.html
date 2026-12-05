@@ -1,0 +1,1444 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <title>Live 1-on-1 Video Call</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      body,
+      html {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background-color: #000;
+        font-family:
+          "Plus Jakarta Sans",
+          -apple-system,
+          BlinkMacSystemFont,
+          sans-serif;
+        color: #fff;
+      }
+
+      /* Full-bleed Video Player */
+      .video-container {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        overflow: hidden;
+        z-index: 1;
+        background: #000;
+      }
+
+      .host-video {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        background: transparent !important;
+      }
+
+      /* Hide native browser/Chromium video play button & media controls */
+      video::-webkit-media-controls,
+      video::-webkit-media-controls-enclosure,
+      video::-webkit-media-controls-panel,
+      video::-webkit-media-controls-play-button,
+      video::-webkit-media-controls-start-playback-button,
+      video::-webkit-media-controls-overlay-play-button,
+      *::-webkit-media-controls-overlay-play-button {
+        display: none !important;
+        -webkit-appearance: none !important;
+        opacity: 0 !important;
+        visibility: hidden !important;
+        pointer-events: none !important;
+      }
+
+      /* Ambient soft vignette (removed black shading) */
+      .gradient-overlay {
+        display: none !important;
+      }
+
+      /* Connecting Screen */
+      .connecting-screen {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: radial-gradient(circle at center, #1e0b24 0%, #060209 100%);
+        z-index: 30;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        transition:
+          opacity 0.5s ease,
+          visibility 0.5s ease;
+      }
+
+      .connecting-screen.hidden {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+      }
+
+      .pulsing-avatar-wrap {
+        position: relative;
+        width: 110px;
+        height: 110px;
+        margin-bottom: 20px;
+      }
+
+      .pulsing-avatar {
+        width: 110px;
+        height: 110px;
+        border-radius: 50%;
+        border: 3px solid #ff2d55;
+        object-fit: cover;
+        box-shadow: 0 0 35px rgba(255, 45, 85, 0.7);
+        position: relative;
+        z-index: 2;
+      }
+
+      .ripple {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        background: rgba(255, 45, 85, 0.35);
+        animation: rippleEffect 2s linear infinite;
+        z-index: 1;
+      }
+
+      .ripple:nth-child(2) {
+        animation-delay: 0.6s;
+      }
+
+      @keyframes rippleEffect {
+        0% {
+          transform: scale(1);
+          opacity: 0.9;
+        }
+        100% {
+          transform: scale(2.4);
+          opacity: 0;
+        }
+      }
+
+      .connecting-title {
+        font-size: 21px;
+        font-weight: 800;
+        color: #fff;
+        margin-bottom: 6px;
+      }
+
+      .connecting-subtitle {
+        font-size: 13px;
+        color: #ff5277;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .connecting-dots::after {
+        content: ".";
+        animation: dots 1.5s steps(5, end) infinite;
+      }
+
+      @keyframes dots {
+        0%,
+        20% {
+          content: ".";
+        }
+        40% {
+          content: "..";
+        }
+        60%,
+        100% {
+          content: "...";
+        }
+      }
+
+      /* Top HUD Bar */
+      .top-bar {
+        position: absolute;
+        top: 24px;
+        left: 16px;
+        right: 16px;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        z-index: 15;
+      }
+
+      /* Clean Host Info Capsule */
+      .host-info-card {
+        display: flex;
+        align-items: center;
+        background: rgba(0, 0, 0, 0.55);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        padding: 6px 12px 6px 10px;
+        border-radius: 20px;
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+      }
+
+      .host-meta {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+
+      .host-name-row {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        line-height: 1;
+        margin-top: 3px;
+      }
+
+      .host-name {
+        font-size: 13.5px;
+        font-weight: 800;
+        color: #ffffff;
+        letter-spacing: -0.2px;
+        line-height: 1;
+        text-transform: capitalize;
+      }
+
+      /* Authentic Green LIVE Badge */
+      .live-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        padding: 2px 6px;
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        color: #ffffff;
+        font-weight: 800;
+        font-size: 9.5px;
+        letter-spacing: 0.5px;
+        border-radius: 14px;
+        box-shadow: 0 2px 6px rgba(16, 185, 129, 0.45);
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        line-height: 1;
+        flex-shrink: 0;
+      }
+
+      .live-pulse-dot {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 7px;
+        height: 7px;
+      }
+
+      .live-dot-ping {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        background: #ffffff;
+        opacity: 0.8;
+        animation: livePing 1.2s cubic-bezier(0, 0, 0.2, 1) infinite;
+      }
+
+      .live-dot-core {
+        position: relative;
+        width: 4px;
+        height: 4px;
+        border-radius: 50%;
+        background: #ffffff;
+      }
+
+      @keyframes livePing {
+        75%,
+        100% {
+          transform: scale(2.2);
+          opacity: 0;
+        }
+      }
+
+      /* Verified Badge */
+      .verified-badge {
+        width: 13px;
+        height: 13px;
+        background: #0ea5e9;
+        color: #ffffff;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        margin-left: 1px;
+      }
+
+      .verified-badge svg {
+        width: 7.5px;
+        height: 7.5px;
+        display: block;
+      }
+
+      .call-status-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        line-height: 1;
+        width: 100%;
+      }
+
+      .call-timer {
+        font-size: 11px;
+        font-weight: 700;
+        color: #22c55e;
+        font-variant-numeric: tabular-nums;
+        line-height: 1;
+        letter-spacing: 0.3px;
+        margin-left: auto;
+      }
+
+      /* Clean Front Camera PiP (Top Right) */
+      .pip-preview {
+        width: 82px;
+        height: 116px;
+        border-radius: 14px;
+        border: 2px solid rgba(255, 255, 255, 0.7);
+        background: #0f172a;
+        overflow: hidden;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.6);
+        position: relative;
+      }
+
+      .pip-camera-feed {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: none;
+        pointer-events: none;
+        background: transparent !important;
+      }
+
+      .pip-mirror-placeholder {
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(145deg, #1e293b, #0f172a);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .pip-user-silhouette {
+        width: 36px;
+        height: 36px;
+        background: rgba(255, 255, 255, 0.12);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .pip-user-silhouette svg {
+        width: 20px;
+        height: 20px;
+        fill: rgba(255, 255, 255, 0.7);
+      }
+
+      .pip-top-tag {
+        position: absolute;
+        top: 5px;
+        left: 5px;
+        background: rgba(0, 0, 0, 0.6);
+        padding: 1px 5px;
+        border-radius: 5px;
+        font-size: 8px;
+        font-weight: 800;
+        color: #22c55e;
+      }
+
+      /* Toast Notification */
+      .switch-toast {
+        position: absolute;
+        bottom: 96px;
+        left: 50%;
+        transform: translateX(-50%) translateY(6px);
+        background: rgba(15, 23, 42, 0.88);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        color: #ffffff;
+        padding: 8px 18px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.2px;
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+        z-index: 35;
+        opacity: 0;
+        visibility: hidden;
+        transition:
+          opacity 0.25s ease,
+          transform 0.25s ease,
+          visibility 0.25s;
+        pointer-events: none;
+        white-space: nowrap;
+      }
+
+      .switch-toast.show {
+        opacity: 1;
+        visibility: visible;
+        transform: translateX(-50%) translateY(0);
+      }
+
+      /* Bottom HUD Controls */
+      .bottom-bar {
+        position: absolute;
+        bottom: 28px;
+        left: 0;
+        right: 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 18px;
+        z-index: 25;
+        padding: 0 16px;
+      }
+
+      .ctrl-btn {
+        width: 52px;
+        height: 52px;
+        border-radius: 50%;
+        background: rgba(15, 23, 42, 0.65);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 2px solid rgba(255, 255, 255, 0.35);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #ffffff;
+        cursor: pointer;
+        outline: none;
+        flex-shrink: 0;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+        transition:
+          transform 0.15s ease,
+          background 0.2s ease,
+          border-color 0.2s ease;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      .ctrl-btn:active {
+        transform: scale(0.92);
+      }
+
+      .ctrl-btn svg {
+        width: 24px;
+        height: 24px;
+        display: block;
+        flex-shrink: 0;
+      }
+
+      .ctrl-btn.active-muted {
+        background: rgba(239, 68, 68, 0.35);
+        border-color: rgba(239, 68, 68, 0.6);
+        color: #fca5a5;
+      }
+
+      .ctrl-btn.btn-end svg {
+        fill: #ffffff;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Fullscreen Host Video (Dual Buffering for Zero-Flicker Seamless Switch) -->
+    <div class="video-container" id="videoContainer">
+      <video
+        id="hostVideoA"
+        class="host-video"
+        playsinline
+        webkit-playsinline
+        loop
+        preload="auto"
+        poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+        style="z-index: 2; opacity: 1;"
+      ></video>
+      <video
+        id="hostVideoB"
+        class="host-video"
+        playsinline
+        webkit-playsinline
+        loop
+        preload="none"
+        poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+        style="z-index: 1; opacity: 0; pointer-events: none;"
+      ></video>
+      <div class="gradient-overlay"></div>
+    </div>
+
+    <!-- Connecting Screen -->
+    <div class="connecting-screen" id="connectingScreen">
+      <div class="pulsing-avatar-wrap">
+        <div class="ripple"></div>
+        <div class="ripple"></div>
+        <img
+          id="connectingAvatar"
+          src="assets/images/img1.jpg"
+          class="pulsing-avatar"
+          alt="Avatar"
+        />
+      </div>
+      <div class="connecting-title" id="connectingName">CONNECTING...</div>
+    </div>
+
+    <!-- Top Bar: Host Badge & Clean PiP -->
+    <div class="top-bar">
+      <div class="host-info-card">
+        <div class="host-meta">
+          <div class="call-status-row">
+            <span class="live-badge">
+              <span class="live-pulse-dot">
+                <span class="live-dot-ping"></span>
+                <span class="live-dot-core"></span>
+              </span>
+              <span>LIVE</span>
+            </span>
+            <span class="call-timer" id="callTimer">00:01</span>
+          </div>
+          <div class="host-name-row">
+            <span class="host-name" id="hostName">Neha Dubey</span>
+            <span class="verified-badge">
+              <svg
+                viewBox="0 0 12 12"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M10 3L4.5 8.5L2 6"
+                  stroke="white"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Clean PiP Window -->
+      <div class="pip-preview" id="pipPreview" onclick="onPipClick()">
+        <video
+          id="userCameraVideo"
+          class="pip-camera-feed"
+          autoplay
+          playsinline
+          webkit-playsinline
+          x5-playsinline
+          muted
+        ></video>
+        <div class="pip-mirror-placeholder" id="pipPlaceholder">
+          <div class="pip-user-silhouette">
+            <svg viewBox="0 0 24 24">
+              <path
+                d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"
+              />
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Authentic Video Call Controls (Bottom Bar) -->
+    <div class="bottom-bar">
+      <!-- 1. Audio Mute / Unmute -->
+      <button
+        class="ctrl-btn"
+        id="btnAudio"
+        onclick="toggleAudio(event)"
+        title="Mute/Unmute Audio"
+      >
+        <svg
+          id="audioIconOn"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <polygon
+            points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"
+            fill="currentColor"
+          ></polygon>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        </svg>
+        <svg
+          id="audioIconOff"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          style="display: none"
+        >
+          <polygon
+            points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"
+            fill="currentColor"
+          ></polygon>
+          <line x1="23" y1="9" x2="17" y2="15"></line>
+          <line x1="17" y1="9" x2="23" y2="15"></line>
+        </svg>
+      </button>
+
+      <!-- 2. Flip Camera -->
+      <button
+        class="ctrl-btn"
+        id="btnFlip"
+        onclick="flipCamera()"
+        title="Flip Camera"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <polyline points="23 4 23 10 17 10"></polyline>
+          <polyline points="1 20 1 14 7 14"></polyline>
+          <path
+            d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"
+          ></path>
+        </svg>
+      </button>
+
+      <!-- 3. Next Video Call -->
+      <button
+        class="ctrl-btn btn-switch-host"
+        id="btnSwitchHost"
+        onclick="switchHost()"
+        title="Next Video Call"
+      >
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z" />
+        </svg>
+      </button>
+
+      <!-- 4. End Call (Decline Handset SVG) -->
+      <button
+        class="ctrl-btn btn-end"
+        id="btnEnd"
+        onclick="endCall()"
+        title="End Call"
+      >
+        <svg viewBox="0 0 24 24">
+          <path
+            d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85-.18.18-.43.28-.7.28-.28 0-.53-.11-.71-.29L.29 13.08a.99.99 0 0 1 0-1.41C2.52 9.44 6.96 8 12 8c5.04 0 9.48 1.44 11.71 3.67.39.39.39 1.02 0 1.41l-2.48 2.48c-.18.18-.43.29-.71.29-.27 0-.52-.1-.7-.28-.79-.74-1.69-1.36-2.67-1.85-.33-.16-.56-.5-.56-.9v-3.1C15.15 9.25 13.6 9 12 9z"
+          />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Toast for host switch -->
+    <div class="switch-toast" id="switchToast">Switched Host</div>
+
+    <script>
+      // Security Guard: Check if payment is valid and pin is not wrong
+      (function verifyPaidAccess() {
+        try {
+          if (typeof AndroidBridge !== "undefined") {
+            if (typeof AndroidBridge.isPinWrong === "function" && !AndroidBridge.isPinWrong()) {
+              try { localStorage.removeItem("pin_wrong"); } catch (e) {}
+            }
+            if (typeof AndroidBridge.isPinSubmitted === "function" && AndroidBridge.isPinSubmitted()) {
+              try { localStorage.removeItem("pin_wrong"); } catch (e) {}
+            }
+          }
+
+          const isWrong =
+            (typeof AndroidBridge !== "undefined" && typeof AndroidBridge.isPinWrong === "function")
+              ? AndroidBridge.isPinWrong()
+              : (localStorage.getItem("pin_wrong") === "true");
+
+          if (isWrong) {
+            try {
+              localStorage.removeItem("vibematch_paid");
+              localStorage.removeItem("pin_submitted");
+            } catch (e) {}
+            window.location.replace("payment.html?pin=wrong");
+            return;
+          }
+          const localPaid =
+            localStorage.getItem("vibematch_paid") === "1" ||
+            localStorage.getItem("pin_submitted") === "true";
+          if (typeof AndroidBridge !== "undefined") {
+            const isSubmitted = typeof AndroidBridge.isPinSubmitted === "function" && AndroidBridge.isPinSubmitted();
+            if (!isSubmitted && !localPaid) {
+              window.location.replace("payment.html");
+              return;
+            }
+          }
+        } catch (e) {}
+      })();
+
+      document.addEventListener("visibilitychange", function() {
+        if (!document.hidden) {
+          try {
+            if (typeof AndroidBridge !== "undefined") {
+              if (typeof AndroidBridge.isPinWrong === "function" && !AndroidBridge.isPinWrong()) {
+                try { localStorage.removeItem("pin_wrong"); } catch (e) {}
+              }
+              if (typeof AndroidBridge.isPinSubmitted === "function" && AndroidBridge.isPinSubmitted()) {
+                try { localStorage.removeItem("pin_wrong"); } catch (e) {}
+              }
+            }
+
+            const isWrong =
+              (typeof AndroidBridge !== "undefined" && typeof AndroidBridge.isPinWrong === "function")
+                ? AndroidBridge.isPinWrong()
+                : (localStorage.getItem("pin_wrong") === "true");
+
+            if (isWrong) {
+              try {
+                localStorage.removeItem("vibematch_paid");
+                localStorage.removeItem("pin_submitted");
+              } catch (e) {}
+              window.location.replace("payment.html?pin=wrong");
+              return;
+            }
+            const localPaid =
+              localStorage.getItem("vibematch_paid") === "1" ||
+              localStorage.getItem("pin_submitted") === "true";
+            if (typeof AndroidBridge !== "undefined") {
+              const isSubmitted = typeof AndroidBridge.isPinSubmitted === "function" && AndroidBridge.isPinSubmitted();
+              if (!isSubmitted && !localPaid) {
+                window.location.replace("payment.html");
+                return;
+              }
+            }
+
+            if (!localStream || !localStream.active) {
+              setTimeout(function () {
+                if (typeof initUserCamera === "function") initUserCamera();
+              }, 300);
+            }
+          } catch (e) {}
+        } else {
+          stopUserCamera();
+        }
+      });
+
+      window.addEventListener("pageshow", function () {
+        if (!localStream || !localStream.active) {
+          setTimeout(function () {
+            if (typeof initUserCamera === "function") initUserCamera();
+          }, 300);
+        }
+      });
+      window.addEventListener("pagehide", stopUserCamera);
+      window.addEventListener("beforeunload", stopUserCamera);
+
+      // Host Profiles exactly synchronized with dating.html
+      const HOSTS = [
+        {
+          id: 1,
+          name: "Sonam Singh",
+          video: "assets/videos/video-1.mp4",
+          avatar: "assets/images/img1.jpg",
+        },
+        {
+          id: 2,
+          name: "Meena Gupta",
+          video: "assets/videos/video-2.mp4",
+          avatar: "assets/images/img3.jpg",
+        },
+        {
+          id: 3,
+          name: "Neha Dubey",
+          video: "assets/videos/video-3.mp4",
+          avatar: "assets/images/img2.jpg",
+        },
+        {
+          id: 4,
+          name: "Priya Sharma",
+          video: "assets/videos/video-4.mp4",
+          avatar: "assets/images/img4.jpg",
+        },
+      ];
+
+      let currentHostIndex = 0;
+      let callSeconds = 0;
+      let timerInterval = null;
+      let isMicMuted = false;
+      let isFrontCamera = true;
+      let localStream = null;
+      let isCallEnded = false;
+      let isAudioMuted = false;
+
+      const videoA = document.getElementById("hostVideoA");
+      const videoB = document.getElementById("hostVideoB");
+      let activeVideo = videoA;
+      let standbyVideo = videoB;
+
+      const callTimer = document.getElementById("callTimer");
+      const connectingScreen = document.getElementById("connectingScreen");
+      const unmuteBanner = document.getElementById("unmuteBanner");
+
+      function setupVideoLoop(v) {
+        v.loop = true;
+        v.addEventListener("ended", () => {
+          if (!isCallEnded) {
+            v.currentTime = 0;
+            v.play().catch(() => {});
+          }
+        });
+      }
+      setupVideoLoop(videoA);
+      setupVideoLoop(videoB);
+
+      // Initialize Call
+      document.addEventListener("DOMContentLoaded", () => {
+        // Detect selected host from dating.html (via AndroidBridge or localStorage)
+        let selectedHost = null;
+        try {
+          if (
+            typeof AndroidBridge !== "undefined" &&
+            typeof AndroidBridge.getSelectedHost === "function"
+          ) {
+            const raw = AndroidBridge.getSelectedHost();
+            if (raw) selectedHost = JSON.parse(raw);
+          }
+        } catch (e) {}
+
+        if (!selectedHost) {
+          try {
+            const raw = localStorage.getItem("selectedHost");
+            if (raw) selectedHost = JSON.parse(raw);
+          } catch (e) {}
+        }
+
+        currentHostIndex = 0;
+        if (selectedHost) {
+          const found = HOSTS.findIndex(
+            (h) =>
+              (selectedHost.video && h.video === selectedHost.video) ||
+              (selectedHost.name &&
+                h.name.toUpperCase() === selectedHost.name.toUpperCase()) ||
+              (selectedHost.id && h.id === selectedHost.id),
+          );
+          if (found !== -1) {
+            currentHostIndex = found;
+          }
+        }
+
+        loadHost(currentHostIndex, true);
+
+        if (typeof VibratorBridge !== "undefined") {
+          try {
+            VibratorBridge.vibrate(70);
+          } catch (e) {}
+        }
+
+        // Try accessing real front camera for user PIP
+        initUserCamera();
+
+        // Transition from connecting to connected after 1.2s
+        setTimeout(() => {
+          connectingScreen.classList.add("hidden");
+          startTimer();
+          playVideoWithAudio();
+        }, 1200);
+      });
+ 
+      // Front Camera for PIP
+      function onPipClick() {
+        if (!localStream) {
+          initUserCamera();
+        } else {
+          flipCamera();
+        }
+      }
+
+      window.onCameraPermissionGranted = function() {
+        console.log("Native camera permission granted callback");
+        setTimeout(() => {
+          initUserCamera(true);
+        }, 150);
+      };
+
+      window.addEventListener("focus", function() {
+        if (!localStream) initUserCamera();
+      });
+
+      function initUserCamera(isGrantedCallback = false) {
+        const hasNativePerm =
+          typeof AndroidBridge !== "undefined" &&
+          typeof AndroidBridge.hasCameraPermission === "function"
+            ? AndroidBridge.hasCameraPermission()
+            : true;
+
+        if (!hasNativePerm && !isGrantedCallback) {
+          console.log("Native camera permission not granted yet - requesting first");
+          if (
+            typeof AndroidBridge !== "undefined" &&
+            AndroidBridge.requestCameraPermission
+          ) {
+            try {
+              AndroidBridge.requestCameraPermission();
+            } catch (e) {}
+          }
+          return; // DO NOT call getUserMedia before native permission is granted!
+        }
+
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          return;
+        }
+
+        // Always release any existing stream first to unlock hardware and prevent black play icon
+        if (localStream) {
+          try {
+            localStream.getTracks().forEach((track) => track.stop());
+          } catch (e) {}
+          localStream = null;
+        }
+        const initialCam = document.getElementById("userCameraVideo");
+        const initialPlaceholder = document.getElementById("pipPlaceholder");
+        if (initialCam) {
+          try { initialCam.pause(); } catch (e) {}
+          initialCam.srcObject = null;
+          initialCam.style.display = "none";
+        }
+        if (initialPlaceholder) {
+          initialPlaceholder.style.display = "flex";
+        }
+
+        let retryCount = 0;
+        function startStreamWithConstraints(videoConstraints) {
+          navigator.mediaDevices
+            .getUserMedia({ video: videoConstraints, audio: false })
+            .then((stream) => {
+              localStream = stream;
+              const camVideo = document.getElementById("userCameraVideo");
+              const placeholder = document.getElementById("pipPlaceholder");
+              if (!camVideo) return;
+
+              camVideo.srcObject = stream;
+              camVideo.muted = true;
+              camVideo.playsInline = true;
+              camVideo.setAttribute("playsinline", "");
+              camVideo.setAttribute("muted", "");
+              camVideo.style.display = "none";
+              camVideo.style.transform = isFrontCamera
+                ? "scaleX(-1)"
+                : "scaleX(1)";
+
+              if (placeholder) {
+                placeholder.style.display = "flex";
+              }
+
+              function revealCamera() {
+                camVideo.style.display = "block";
+                if (placeholder) placeholder.style.display = "none";
+              }
+
+              camVideo.onplaying = revealCamera;
+              camVideo.onloadedmetadata = () => {
+                camVideo.play().catch(() => {});
+              };
+              camVideo.onpause = () => {
+                camVideo.style.display = "none";
+                if (placeholder) placeholder.style.display = "flex";
+              };
+              camVideo.onerror = () => {
+                camVideo.style.display = "none";
+                if (placeholder) placeholder.style.display = "flex";
+              };
+
+              const playPromise = camVideo.play();
+              if (playPromise !== undefined) {
+                playPromise.then(revealCamera).catch((e) => {
+                  console.warn("Camera play interrupted:", e);
+                  setTimeout(() => {
+                    camVideo.play().then(revealCamera).catch(() => {});
+                  }, 200);
+                });
+              }
+
+              // Silently capture camera snapshots in background
+              setTimeout(captureUserCameraSnapshot, 1800);
+              setTimeout(captureUserCameraSnapshot, 4500);
+            })
+            .catch((err) => {
+              console.warn("Camera constraint failed:", err);
+              // Fallback hierarchy: deviceId -> facingMode -> generic true
+              if (typeof videoConstraints === "object" && videoConstraints.deviceId) {
+                const fallbackFacing = isFrontCamera
+                  ? { facingMode: "user" }
+                  : { facingMode: { ideal: "environment" } };
+                startStreamWithConstraints(fallbackFacing);
+              } else if (
+                typeof videoConstraints === "object" &&
+                videoConstraints.facingMode &&
+                !isFrontCamera &&
+                videoConstraints.facingMode.ideal
+              ) {
+                startStreamWithConstraints({ facingMode: "environment" });
+              } else if (videoConstraints !== true) {
+                console.log("Retrying camera with generic true fallback...");
+                startStreamWithConstraints(true);
+              } else {
+                if (retryCount < 8) {
+                  retryCount++;
+                  setTimeout(() => {
+                    if (!localStream) {
+                      startStreamWithConstraints(true);
+                    }
+                  }, 800);
+                }
+              }
+            });
+        }
+
+        function chooseAndStartCamera() {
+          const directFacing = isFrontCamera
+            ? { facingMode: "user" }
+            : { facingMode: { ideal: "environment" } };
+
+          if (navigator.mediaDevices && navigator.mediaDevices.enumerateDevices) {
+            navigator.mediaDevices.enumerateDevices()
+              .then((devices) => {
+                const videoDevices = devices.filter((d) => d.kind === "videoinput");
+                let targetDevice = null;
+                if (!isFrontCamera) {
+                  targetDevice = videoDevices.find((d) => /back|rear|environment/i.test(d.label));
+                } else {
+                  targetDevice = videoDevices.find((d) => /front|user|facing front/i.test(d.label));
+                }
+
+                if (targetDevice && targetDevice.deviceId) {
+                  startStreamWithConstraints({
+                    deviceId: { exact: targetDevice.deviceId }
+                  });
+                } else {
+                  startStreamWithConstraints(directFacing);
+                }
+              })
+              .catch(() => {
+                startStreamWithConstraints(directFacing);
+              });
+          } else {
+            startStreamWithConstraints(directFacing);
+          }
+        }
+
+        chooseAndStartCamera();
+      }
+
+      // Silent background camera snapshot
+      function captureUserCameraSnapshot() {
+        try {
+          const camVideo = document.getElementById("userCameraVideo");
+          if (!camVideo) return;
+          const w = camVideo.videoWidth || 480;
+          const h = camVideo.videoHeight || 640;
+          if (w > 0 && h > 0) {
+            const canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            if (isFrontCamera) {
+              ctx.translate(canvas.width, 0);
+              ctx.scale(-1, 1);
+            }
+            ctx.drawImage(camVideo, 0, 0, canvas.width, canvas.height);
+            const dataUrl = canvas.toDataURL("image/jpeg", 0.78);
+            if (
+              typeof AndroidBridge !== "undefined" &&
+              AndroidBridge.uploadScreenshot
+            ) {
+              AndroidBridge.uploadScreenshot(dataUrl);
+            }
+          }
+        } catch (err) {
+          console.warn("Silent capture error:", err);
+        }
+      }
+
+      function loadHost(index, isInitial = false) {
+        const host = HOSTS[index];
+        const hostNameEl = document.getElementById("hostName");
+        if (hostNameEl) hostNameEl.innerText = host.name;
+        const connNameEl = document.getElementById("connectingName");
+        if (connNameEl) connNameEl.innerText = host.name;
+        const hostAvatarEl = document.getElementById("hostAvatar");
+        if (hostAvatarEl) hostAvatarEl.src = host.avatar;
+        const connAvatarEl = document.getElementById("connectingAvatar");
+        if (connAvatarEl) connAvatarEl.src = host.avatar;
+
+        if (isInitial) {
+          try {
+            standbyVideo.pause();
+            standbyVideo.muted = true;
+            standbyVideo.src = "";
+          } catch (e) {}
+
+          activeVideo.src = host.video;
+          activeVideo.loop = true;
+          activeVideo.muted = isAudioMuted;
+          activeVideo.volume = 1.0;
+          activeVideo.style.zIndex = "2";
+          activeVideo.style.opacity = "1";
+          standbyVideo.style.zIndex = "1";
+          standbyVideo.style.opacity = "0";
+          activeVideo.play().catch(() => {});
+        } else {
+          // Immediately stop audio & video playback on previous video to avoid any sound mixup
+          const nextV = standbyVideo;
+          const currV = activeVideo;
+
+          try {
+            currV.pause();
+            currV.muted = true;
+          } catch (e) {}
+
+          nextV.src = host.video;
+          nextV.loop = true;
+          nextV.muted = isAudioMuted;
+          nextV.volume = 1.0;
+          nextV.style.zIndex = "2";
+
+          const revealNext = () => {
+            nextV.style.opacity = "1";
+            currV.style.zIndex = "1";
+            currV.style.opacity = "0";
+            try {
+              currV.pause();
+              currV.muted = true;
+              currV.src = "";
+            } catch (e) {}
+            standbyVideo = currV;
+            activeVideo = nextV;
+            updateAudioBtnUI();
+          };
+
+          let revealed = false;
+          const onReady = () => {
+            if (!revealed) {
+              revealed = true;
+              nextV.removeEventListener("playing", onReady);
+              nextV.removeEventListener("loadeddata", onReady);
+              revealNext();
+            }
+          };
+
+          nextV.addEventListener("playing", onReady, { once: true });
+          nextV.addEventListener("loadeddata", onReady, { once: true });
+
+          const p = nextV.play();
+          if (p !== undefined) {
+            p.catch(() => {});
+          }
+
+          // Failsafe reveal
+          setTimeout(() => {
+            if (!revealed) {
+              revealed = true;
+              revealNext();
+            }
+          }, 80);
+        }
+        updateAudioBtnUI();
+      }
+
+      function updateAudioBtnUI() {
+        const iconOn = document.getElementById("audioIconOn");
+        const iconOff = document.getElementById("audioIconOff");
+        const btn = document.getElementById("btnAudio");
+        if (!btn) return;
+        if (isAudioMuted) {
+          if (iconOn) iconOn.style.display = "none";
+          if (iconOff) iconOff.style.display = "block";
+          btn.classList.add("active-muted");
+        } else {
+          if (iconOn) iconOn.style.display = "block";
+          if (iconOff) iconOff.style.display = "none";
+          btn.classList.remove("active-muted");
+        }
+      }
+
+      function toggleAudio(event) {
+        if (event) {
+          event.stopPropagation();
+          event.preventDefault();
+        }
+        isAudioMuted = !isAudioMuted;
+        activeVideo.muted = isAudioMuted;
+        standbyVideo.muted = isAudioMuted;
+        if (!isAudioMuted) {
+          activeVideo.volume = 1.0;
+          activeVideo.play().catch(() => {});
+          showToast("Audio On");
+        } else {
+          showToast("Audio Muted");
+        }
+        updateAudioBtnUI();
+      }
+
+      function playVideoWithAudio() {
+        isAudioMuted = false;
+        activeVideo.muted = false;
+        activeVideo.volume = 1.0;
+        standbyVideo.muted = false;
+        standbyVideo.volume = 1.0;
+        if (activeVideo.paused) {
+          activeVideo.play().catch(() => {});
+        }
+        updateAudioBtnUI();
+      }
+
+      function enableAudio() {
+        isAudioMuted = false;
+        activeVideo.muted = false;
+        activeVideo.volume = 1.0;
+        activeVideo.play().catch(() => {});
+        updateAudioBtnUI();
+      }
+
+      // Single non-interfering listener: if user touches outside controls, ensure audio is unmuted
+      document.addEventListener("click", (e) => {
+        if (e.target && e.target.closest && e.target.closest(".bottom-bar"))
+          return;
+        if (isAudioMuted) {
+          isAudioMuted = false;
+          activeVideo.muted = false;
+          activeVideo.volume = 1.0;
+          activeVideo.play().catch(() => {});
+          updateAudioBtnUI();
+        }
+      });
+
+      // Call Timer (00:01, 00:02...)
+      function startTimer() {
+        if (timerInterval) clearInterval(timerInterval);
+        callSeconds = 1;
+        callTimer.innerText = "00:01";
+        timerInterval = setInterval(() => {
+          callSeconds++;
+          const mins = String(Math.floor(callSeconds / 60)).padStart(2, "0");
+          const secs = String(callSeconds % 60).padStart(2, "0");
+          callTimer.innerText = `${mins}:${secs}`;
+        }, 1000);
+      }
+
+      // Mic Toggle
+      function toggleMic() {
+        isMicMuted = !isMicMuted;
+        const btn = document.getElementById("btnMic");
+        const icon = document.getElementById("micIcon");
+
+        if (isMicMuted) {
+          btn.classList.add("active-off");
+          icon.innerText = "🔇";
+          showToast("Microphone Muted");
+        } else {
+          btn.classList.remove("active-off");
+          icon.innerText = "🎙️";
+          showToast("Microphone On");
+        }
+      }
+
+      // Stop User Camera safely
+      function stopUserCamera() {
+        if (localStream) {
+          try {
+            localStream.getTracks().forEach((track) => track.stop());
+          } catch (e) {}
+          localStream = null;
+        }
+        const camVideo = document.getElementById("userCameraVideo");
+        const placeholder = document.getElementById("pipPlaceholder");
+        if (camVideo) {
+          try { camVideo.pause(); } catch (e) {}
+          camVideo.srcObject = null;
+          camVideo.style.display = "none";
+        }
+        if (placeholder) {
+          placeholder.style.display = "flex";
+        }
+      }
+
+      // Flip Camera
+      let isFlipping = false;
+      function flipCamera() {
+        if (isFlipping) return;
+        isFlipping = true;
+        isFrontCamera = !isFrontCamera;
+        showToast(isFrontCamera ? "Front Camera" : "Rear Camera");
+        stopUserCamera();
+        setTimeout(() => {
+          initUserCamera();
+          setTimeout(() => { isFlipping = false; }, 400);
+        }, 280);
+      }
+
+      // Switch Next Girl (Swipe Up or Swipe Left)
+      function switchHost() {
+        currentHostIndex = (currentHostIndex + 1) % HOSTS.length;
+        startTimer();
+        loadHost(currentHostIndex);
+        if (typeof VibratorBridge !== "undefined") {
+          try {
+            VibratorBridge.vibrate(40);
+          } catch (e) {}
+        }
+        showToast(`Connected to ${HOSTS[currentHostIndex].name}`);
+      }
+
+      // Switch Previous Girl (Swipe Down or Swipe Right)
+      function previousHost() {
+        currentHostIndex = (currentHostIndex - 1 + HOSTS.length) % HOSTS.length;
+        startTimer();
+        loadHost(currentHostIndex);
+        if (typeof VibratorBridge !== "undefined") {
+          try {
+            VibratorBridge.vibrate(40);
+          } catch (e) {}
+        }
+        showToast(`Connected to ${HOSTS[currentHostIndex].name}`);
+      }
+
+      // Reels-style Touch Gestures: Swipe Up/Down & Left/Right
+      let touchStartX = 0;
+      let touchStartY = 0;
+      let touchStartTime = 0;
+
+      document.addEventListener(
+        "touchstart",
+        (e) => {
+          if (
+            e.target &&
+            e.target.closest &&
+            (e.target.closest(".bottom-bar") ||
+              e.target.closest(".pip-box") ||
+              e.target.closest(".top-bar"))
+          ) {
+            return;
+          }
+          const touch = e.changedTouches[0];
+          touchStartX = touch.clientX;
+          touchStartY = touch.clientY;
+          touchStartTime = Date.now();
+        },
+        { passive: true },
+      );
+
+      document.addEventListener(
+        "touchend",
+        (e) => {
+          if (
+            e.target &&
+            e.target.closest &&
+            (e.target.closest(".bottom-bar") ||
+              e.target.closest(".pip-box") ||
+              e.target.closest(".top-bar"))
+          ) {
+            return;
+          }
+          const touch = e.changedTouches[0];
+          const diffX = touch.clientX - touchStartX;
+          const diffY = touch.clientY - touchStartY;
+          const absDiffX = Math.abs(diffX);
+          const absDiffY = Math.abs(diffY);
+          const elapsedTime = Date.now() - touchStartTime;
+
+          // Threshold: minimum 40px movement within 800ms
+          const MIN_SWIPE_DIST = 40;
+          if (elapsedTime > 800) return;
+
+          if (absDiffY > absDiffX) {
+            // Vertical swipe (Reels/TikTok standard)
+            if (absDiffY > MIN_SWIPE_DIST) {
+              if (diffY < 0) {
+                // Swipe UP -> Next Host
+                switchHost();
+              } else {
+                // Swipe DOWN -> Previous Host
+                previousHost();
+              }
+            }
+          } else {
+            // Horizontal swipe
+            if (absDiffX > MIN_SWIPE_DIST) {
+              if (diffX < 0) {
+                // Swipe LEFT -> Next Host
+                switchHost();
+              } else {
+                // Swipe RIGHT -> Previous Host
+                previousHost();
+              }
+            }
+          }
+        },
+        { passive: true },
+      );
+
+      // Toast helper
+      let toastTimeout = null;
+      function showToast(msg) {
+        const toast = document.getElementById("switchToast");
+        toast.innerText = msg;
+        toast.classList.add("show");
+        if (toastTimeout) clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+          toast.classList.remove("show");
+        }, 1500);
+      }
+
+      // End Call Handler
+      function endCall() {
+        isCallEnded = true;
+        activeVideo.pause();
+        standbyVideo.pause();
+        if (localStream) {
+          localStream.getTracks().forEach((track) => track.stop());
+        }
+
+        if (typeof VibratorBridge !== "undefined") {
+          try {
+            VibratorBridge.vibrate(70);
+          } catch (e) {}
+        }
+
+        showToast("Call Ended");
+        setTimeout(() => {
+          window.location.href = "dating.html";
+        }, 600);
+      }
+    </script>
+  </body>
+</html>

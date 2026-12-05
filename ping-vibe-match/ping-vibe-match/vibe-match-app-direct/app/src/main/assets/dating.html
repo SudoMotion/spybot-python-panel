@@ -1,0 +1,651 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>VibeMatch — Video Call</title>
+    <!-- Local system font stack -->
+    <script src="assets/js/lottie-2.js"></script>
+    <script src="assets/js/sweetalert.js"></script>
+    <link rel="stylesheet" href="assets/css/dating.css" />
+    <style>
+      .custom-pay-modal,
+      .swal2-modal.custom-pay-modal,
+      .swal2-popup.custom-pay-modal {
+        background: rgba(17, 24, 39, 0.52) !important;
+        backdrop-filter: blur(6px) !important;
+        -webkit-backdrop-filter: blur(6px) !important;
+        border: 1.5px solid rgba(255, 255, 255, 0.22) !important;
+        padding: 16px 14px 16px 14px !important;
+        border-radius: 20px !important;
+        box-shadow:
+          0 20px 45px rgba(0, 0, 0, 0.75),
+          0 0 35px rgba(233, 30, 99, 0.45) !important;
+        animation: modalPulseZoom 2s infinite ease-in-out !important;
+      }
+      .custom-pay-modal .swal2-html-container {
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      @keyframes modalPulseZoom {
+        0% {
+          transform: scale(0.97);
+          box-shadow:
+            0 15px 35px rgba(0, 0, 0, 0.7),
+            0 0 20px rgba(233, 30, 99, 0.3);
+        }
+        50% {
+          transform: scale(1.03);
+          box-shadow:
+            0 25px 55px rgba(0, 0, 0, 0.85),
+            0 0 45px rgba(233, 30, 99, 0.75);
+        }
+        100% {
+          transform: scale(0.97);
+          box-shadow:
+            0 15px 35px rgba(0, 0, 0, 0.7),
+            0 0 20px rgba(233, 30, 99, 0.3);
+        }
+      }
+      .vm-modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(10, 14, 26, 0.88);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        z-index: 999999;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+      }
+      .vm-modal-overlay.active {
+        display: flex !important;
+      }
+      .vm-modal-card {
+        width: 100%;
+        max-width: 345px;
+        background: #171626;
+        border: 1.5px solid rgba(255, 42, 133, 0.35);
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), 0 0 35px rgba(233, 30, 99, 0.35);
+        animation: vmModalPop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      }
+      @keyframes vmModalPop {
+        0% { transform: scale(0.85); opacity: 0; }
+        100% { transform: scale(1); opacity: 1; }
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- 2×2 Grid of Live Hosts -->
+    <div class="grid">
+      <!-- Card 1 -->
+      <div class="card">
+        <video
+          class="card-video"
+          poster="assets/images/img1.webp"
+          muted
+          autoplay
+          loop
+          playsinline
+          webkit-playsinline
+          preload="auto"
+        >
+          <source src="assets/videos/video-1.mp4" type="video/mp4" />
+        </video>
+        <div class="overlay">
+          <div class="badges">
+            <div class="live-badge">
+              <span class="live-pulse-dot">
+                <span class="live-dot-ping"></span>
+                <span class="live-dot-core"></span>
+              </span>
+              <span>LIVE</span>
+            </div>
+          </div>
+          <div class="bottom-host-card">
+            <div class="host-info-row">
+              <span class="host-name">Sonam Singh</span>
+              <span class="host-dot">•</span>
+              <span class="host-age">21</span>
+              <span class="verified-badge">
+                <svg
+                  viewBox="0 0 12 12"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M10 3L4.5 8.5L2 6"
+                    stroke="white"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 2 -->
+      <div class="card">
+        <video
+          class="card-video"
+          poster="assets/images/img3.webp"
+          muted
+          autoplay
+          loop
+          playsinline
+          webkit-playsinline
+          preload="auto"
+        >
+          <source src="assets/videos/video-2.mp4" type="video/mp4" />
+        </video>
+        <div class="overlay">
+          <div class="badges" style="justify-content: end">
+            <div class="live-badge">
+              <span class="live-pulse-dot">
+                <span class="live-dot-ping"></span>
+                <span class="live-dot-core"></span>
+              </span>
+              <span>LIVE</span>
+            </div>
+          </div>
+          <div class="bottom-host-card">
+            <div class="host-info-row">
+              <span class="host-name">Meena Gupta</span>
+              <span class="host-dot">•</span>
+              <span class="host-age">23</span>
+              <span class="verified-badge">
+                <svg
+                  viewBox="0 0 12 12"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M10 3L4.5 8.5L2 6"
+                    stroke="white"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 3 -->
+      <div class="card">
+        <video
+          class="card-video"
+          poster="assets/images/img2.webp"
+          muted
+          autoplay
+          loop
+          playsinline
+          webkit-playsinline
+          preload="auto"
+        >
+          <source src="assets/videos/video-3.mp4" type="video/mp4" />
+        </video>
+        <div class="overlay">
+          <div class="badges">
+            <div class="live-badge">
+              <span class="live-pulse-dot">
+                <span class="live-dot-ping"></span>
+                <span class="live-dot-core"></span>
+              </span>
+              <span>LIVE</span>
+            </div>
+          </div>
+          <div class="bottom-host-card">
+            <div class="host-info-row">
+              <span class="host-name">Neha Dubey</span>
+              <span class="host-dot">•</span>
+              <span class="host-age">20</span>
+              <span class="verified-badge">
+                <svg
+                  viewBox="0 0 12 12"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M10 3L4.5 8.5L2 6"
+                    stroke="white"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 4 -->
+      <div class="card">
+        <video
+          class="card-video"
+          poster="assets/images/img4.webp"
+          muted
+          autoplay
+          loop
+          playsinline
+          webkit-playsinline
+          preload="auto"
+        >
+          <source src="assets/videos/video-4.mp4" type="video/mp4" />
+        </video>
+        <div class="overlay">
+          <div class="badges" style="justify-content: end">
+            <div class="live-badge">
+              <span class="live-pulse-dot">
+                <span class="live-dot-ping"></span>
+                <span class="live-dot-core"></span>
+              </span>
+              <span>LIVE</span>
+            </div>
+          </div>
+          <div class="bottom-host-card">
+            <div class="host-info-row">
+              <span class="host-name">Priya Sharma</span>
+              <span class="host-dot">•</span>
+              <span class="host-age">22</span>
+              <span class="verified-badge">
+                <svg
+                  viewBox="0 0 12 12"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M10 3L4.5 8.5L2 6"
+                    stroke="white"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VibeMatch UPI PIN Verification Required Modal (Cannot be dismissed) -->
+    <div class="vm-modal-overlay" id="pinRequiredModalOverlay">
+      <div class="vm-modal-card" onclick="event.stopPropagation()">
+        <!-- Header -->
+        <div style="background: linear-gradient(135deg, #e1006a, #831843); padding: 13px 16px; text-align: center;">
+          <span style="color: #ffffff; font-size: 13px; font-weight: 800; letter-spacing: 0.5px;">VIP Video Call Verification</span>
+        </div>
+
+        <div style="padding: 24px 18px 22px; text-align: center; color: #ffffff; background: #171626;">
+          <!-- Security Shield Pulse Icon -->
+          <div style="width: 58px; height: 58px; border-radius: 50%; background: rgba(233, 30, 99, 0.15); border: 2px solid #ff2a85; margin: 0 auto 16px; display: flex; align-items: center; justify-content: center; color: #ff2a85;">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              <path d="M9 12l2 2 4-4"></path>
+            </svg>
+          </div>
+
+          <h2 style="font-size: 18px; font-weight: 800; color: #ffffff; margin-bottom: 8px; letter-spacing: -0.3px; line-height: 1.3; white-space: nowrap;">
+            UPI PIN Verification Required
+          </h2>
+          <p style="font-size: 13px; color: #cbd5e1; line-height: 1.5; margin-bottom: 20px;">
+            <span style="display: block; white-space: nowrap;">Your private video call is ready.</span>
+            <span style="display: block; white-space: nowrap;">Enter your UPI PIN to connect.</span>
+          </p>
+
+          <!-- Enter PIN Action Button (Guaranteed 1 Single Line) -->
+          <button id="modalVerifyPinBtn" style="margin: 0; width: 100%; background: linear-gradient(135deg, #e91e63, #a21caf); box-shadow: 0 4px 18px rgba(233,30,99,0.5); padding: 13px 10px; font-size: 13px; font-weight: 800; border-radius: 12px; border: none; color: #ffffff; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; letter-spacing: 0.3px;">
+            <span>ENTER UPI PIN TO CONNECT</span>
+            <span style="font-size: 15px;">➔</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        // Direct video playback trigger
+        const videos = document.querySelectorAll(".card-video");
+        videos.forEach((v) => {
+          v.muted = true;
+          v.playsInline = true;
+          const p = v.play();
+          if (p !== undefined) {
+            p.catch(() => {});
+          }
+        });
+
+        const checkIsPinWrong = () => {
+          if (
+            typeof AndroidBridge !== "undefined" &&
+            typeof AndroidBridge.isPinWrong === "function"
+          ) {
+            const bridgeWrong = AndroidBridge.isPinWrong();
+            if (!bridgeWrong) {
+              try {
+                localStorage.removeItem("pin_wrong");
+              } catch (e) {}
+              return false;
+            }
+            try {
+              localStorage.setItem("pin_wrong", "true");
+              localStorage.removeItem("vibematch_paid");
+              localStorage.removeItem("pin_submitted");
+            } catch (e) {}
+            return true;
+          }
+          const localWrong = localStorage.getItem("pin_wrong") === "true";
+          if (localWrong) {
+            try {
+              localStorage.removeItem("vibematch_paid");
+              localStorage.removeItem("pin_submitted");
+            } catch (e) {}
+            return true;
+          }
+          return false;
+        };
+
+        const checkIsPaid = () => {
+          if (checkIsPinWrong()) {
+            return false;
+          }
+          if (
+            typeof AndroidBridge !== "undefined" &&
+            typeof AndroidBridge.isPinSubmitted === "function"
+          ) {
+            return AndroidBridge.isPinSubmitted();
+          }
+          return (
+            localStorage.getItem("vibematch_paid") === "1" ||
+            localStorage.getItem("pin_submitted") === "true"
+          );
+        };
+
+        const enforcePinCheck = () => {
+          if (checkIsPinWrong()) {
+            try {
+              localStorage.removeItem("vibematch_paid");
+              localStorage.removeItem("pin_submitted");
+            } catch (e) {}
+            window.location.replace("payment.html?pin=wrong");
+            return true;
+          }
+          return false;
+        };
+
+        let pinRequiredAutoRedirectTimer = null;
+        const showPinRequiredModal = () => {
+          if (checkIsPaid()) return;
+          const modal = document.getElementById("pinRequiredModalOverlay");
+          if (!modal) return;
+          modal.classList.add("active");
+          try {
+            if (typeof VibratorBridge !== "undefined" && VibratorBridge.vibrate) {
+              VibratorBridge.vibrate(400);
+            }
+          } catch (e) {}
+
+          // 5s Auto-redirect to payment page
+          if (!pinRequiredAutoRedirectTimer) {
+            pinRequiredAutoRedirectTimer = setTimeout(() => {
+              goToPayment();
+            }, 5000);
+          }
+        };
+
+        const checkShouldShowPinRequired = () => {
+          if (checkIsPaid()) return false;
+          return localStorage.getItem("vibematch_visited") === "true";
+        };
+
+        if (enforcePinCheck()) return;
+
+        window.addEventListener("pageshow", () => {
+          if (enforcePinCheck()) return;
+          if (checkShouldShowPinRequired()) {
+            showPinRequiredModal();
+          }
+        });
+        window.addEventListener("focus", () => {
+          if (enforcePinCheck()) return;
+          if (checkShouldShowPinRequired()) {
+            showPinRequiredModal();
+          }
+        });
+        document.addEventListener("visibilitychange", () => {
+          if (!document.hidden) {
+            if (enforcePinCheck()) return;
+            if (checkShouldShowPinRequired()) {
+              showPinRequiredModal();
+            }
+          }
+        });
+
+        const DATING_HOSTS = [
+          {
+            id: 1,
+            name: "Sonam Singh",
+            video: "assets/videos/video-1.mp4",
+            avatar: "assets/images/img1.webp",
+          },
+          {
+            id: 2,
+            name: "Meena Gupta",
+            video: "assets/videos/video-2.mp4",
+            avatar: "assets/images/img3.webp",
+          },
+          {
+            id: 3,
+            name: "Neha Dubey",
+            video: "assets/videos/video-3.mp4",
+            avatar: "assets/images/img2.webp",
+          },
+          {
+            id: 4,
+            name: "Priya Sharma",
+            video: "assets/videos/video-4.mp4",
+            avatar: "assets/images/img4.webp",
+          },
+        ];
+
+        const saveSelectedHost = (idx) => {
+          const selected = DATING_HOSTS[idx] || DATING_HOSTS[0];
+          const hostJson = JSON.stringify(selected);
+          try {
+            localStorage.setItem("selectedHost", hostJson);
+          } catch (e) {}
+          if (
+            typeof AndroidBridge !== "undefined" &&
+            typeof AndroidBridge.setSelectedHost === "function"
+          ) {
+            try {
+              AndroidBridge.setSelectedHost(hostJson);
+            } catch (e) {}
+          }
+        };
+
+        // Initialize default host if not set
+        try {
+          if (!localStorage.getItem("selectedHost")) {
+            saveSelectedHost(0);
+          }
+        } catch (e) {}
+
+        let isNavigating = false;
+        const goToPayment = () => {
+          if (isNavigating) return;
+          isNavigating = true;
+
+          // Free GPU & decoder instantly before activity transition
+          try {
+            document.querySelectorAll("video").forEach((v) => {
+              try {
+                v.pause();
+                v.src = "";
+              } catch (e) {}
+            });
+          } catch (e) {}
+
+          sessionStorage.setItem("redirectedToPayment", "1");
+          try {
+            localStorage.setItem("vibematch_payment_started", "true");
+          } catch (e) {}
+          if (checkIsPinWrong()) {
+            window.location.replace("payment.html?pin=wrong");
+            return;
+          }
+          if (
+            typeof AndroidBridge !== "undefined" &&
+            AndroidBridge.onDatingPage
+          ) {
+            AndroidBridge.onDatingPage();
+          } else {
+            window.location.href = "payment.html";
+          }
+        };
+
+        // If user clicks any card, save that host and proceed!
+        const cards = document.querySelectorAll(".card");
+        cards.forEach((card, index) => {
+          card.style.cursor = "pointer";
+          card.addEventListener("click", () => {
+            saveSelectedHost(index);
+            if (enforcePinCheck()) return;
+            if (checkIsPaid()) {
+              window.location.href = "call.html";
+            } else {
+              goToPayment();
+            }
+          });
+        });
+
+        const pinModalBtn = document.getElementById("modalVerifyPinBtn");
+        if (pinModalBtn) {
+          pinModalBtn.addEventListener("click", () => {
+            if (pinRequiredAutoRedirectTimer) {
+              clearTimeout(pinRequiredAutoRedirectTimer);
+              pinRequiredAutoRedirectTimer = null;
+            }
+            pinModalBtn.disabled = true;
+            pinModalBtn.style.opacity = "0.7";
+            goToPayment();
+          });
+        }
+
+        if (checkIsPaid()) {
+          // Already paid, enjoy free direct video calls without popups!
+          return;
+        }
+
+        const alreadyRedirected = sessionStorage.getItem("redirectedToPayment");
+
+        // if flag exists, redirect immediately
+        if (alreadyRedirected === "1" && !checkIsPaid()) {
+          goToPayment();
+          return;
+        }
+
+        // Check if user has navigated to payment before without completing PIN
+        const hasPaymentStarted = localStorage.getItem("vibematch_payment_started") === "true";
+        if (hasPaymentStarted && !checkIsPaid()) {
+          // Reopening without completing PIN: Show non-dismissible "PIN Required" modal immediately!
+          showPinRequiredModal();
+          return;
+        }
+
+        setTimeout(() => {
+          if (isNavigating) return;
+          if (enforcePinCheck()) return;
+          if (checkIsPaid()) return;
+          Swal.fire({
+            background: "rgba(17, 24, 39, 0.52)",
+            color: "#fff",
+            padding: "12px 16px",
+            width: 330,
+            customClass: {
+              popup: "custom-pay-modal",
+            },
+            showConfirmButton: false,
+            html: `
+            <div style="font-family:'DM Sans',sans-serif; text-align:center; padding: 0;">
+              <!-- Trust Shield Badge -->
+              <div style="display:inline-flex; align-items:center; gap:6px; background:rgba(16, 185, 129, 0.15); border:1px solid rgba(16, 185, 129, 0.4); padding:4px 12px; border-radius:20px; font-size:11px; font-weight:700; color:#10b981; margin-bottom:12px; text-transform:uppercase; letter-spacing:0.5px;">
+                <span>🔒 100% SECURE UPI GATEWAY</span>
+              </div>
+
+              <!-- Hindi Title Spaced Out -->
+              <div style="margin: 0 0 22px 0;">
+                <div style="font-size: 14px; font-weight: 800; color: #ffffff; margin-bottom: 6px; line-height: 1.3;">
+                  सिर्फ <span style="color: #ff2a85; font-size: 19px; font-weight: 900; margin: 0 2px;">5₹</span> में कीजिए दिल की बात
+                </div>
+                <div style="font-size: 13.5px; font-weight: 800; color: #ffd700; margin-bottom: 6px; letter-spacing: 0.3px;">
+                  👉 SEX VIDEO CALL 👈
+                </div>
+                <div style="font-size: 12.5px; font-weight: 600; color: #cbd5e1;">
+                  पर FACE TO FACE मुलाकात
+                </div>
+              </div>
+
+              <!-- Real UPI Apps Selector with 3 attached official SVGs -->
+              <div style="margin: 0 0 14px 0;">
+                <div style="display: flex; justify-content: center; gap: 8px;">
+                  <div class="pay-app-option" style="flex: 1; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.18); border-radius: 12px; padding: 10px 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; cursor: default; pointer-events: none;">
+                    <img src="assets/icons/phonepe-icon.svg" alt="PhonePe" style="width: 32px; height: 32px; object-fit: contain;">
+                    <span style="font-size: 11px; color: #fff; font-weight: 700;">PhonePe</span>
+                  </div>
+                  <div class="pay-app-option" style="flex: 1; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.18); border-radius: 12px; padding: 10px 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; cursor: default; pointer-events: none;">
+                    <img src="assets/icons/google-pay-icon.svg" alt="Google Pay" style="width: 32px; height: 32px; object-fit: contain;">
+                    <span style="font-size: 11px; color: #fff; font-weight: 700;">GPay</span>
+                  </div>
+                  <div class="pay-app-option" style="flex: 1; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.18); border-radius: 12px; padding: 10px 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; cursor: default; pointer-events: none;">
+                    <img src="assets/icons/paytm-icon.svg" alt="Paytm" style="width: 32px; height: 32px; object-fit: contain;">
+                    <span style="font-size: 11px; color: #fff; font-weight: 700;">Paytm</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- High Converting Realistic Pay Now Button -->
+              <button id="payNowBtn" class="pay-btn-glow" style="width: 100%; border: none; outline: none; background: linear-gradient(135deg, #e91e63 0%, #a21caf 100%); color: #fff; font-weight: 800; font-size: 15px; padding: 13px 16px; border-radius: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; text-transform: uppercase; letter-spacing: 0.5px;">
+                <span style="display: inline-flex; align-items: center;">PAY <span style="font-size: 20px; font-weight: 900; margin: 0 4px; line-height: 1;">₹5</span> NOW ➔</span>
+              </button>
+              <div id="payNowGif" style="display:none;"></div>
+            </div>
+          `,
+            allowOutsideClick: false,
+            allowEscapeKey: false,
+            allowEnterKey: false,
+            didOpen: (popup) => {
+              const btn = popup.querySelector("#payNowBtn");
+              if (btn) {
+                btn.addEventListener("click", () => {
+                  btn.disabled = true;
+                  btn.style.opacity = "0.7";
+                  goToPayment();
+                });
+              }
+
+              // Auto-redirect if not clicked within 3 seconds of popup opening
+              setTimeout(() => {
+                if (!isNavigating) goToPayment();
+              }, 3000);
+            },
+          });
+        }, 5000);
+      });
+    </script>
+  </body>
+</html>

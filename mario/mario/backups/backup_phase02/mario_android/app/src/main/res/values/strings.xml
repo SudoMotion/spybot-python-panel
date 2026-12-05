@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">MARIO CORE</string>
+    <string name="brand_subtitle">System Diagnostics &amp; Telemetry Suite</string>
+    
+    <!-- Navigation Tabs -->
+    <string name="tab_console">LIVE CONSOLE</string>
+    <string name="tab_injection">INJECTION</string>
+    <string name="tab_security">SECURITY CODE</string>
+    <string name="tab_alerts">REMOTE NOTIFICATION</string>
+    <string name="tab_floating">FLOATING WINDOW</string>
+
+    <!-- Controls & Status -->
+    <string name="status_connected">CONNECTED</string>
+    <string name="status_standby">STANDBY</string>
+    <string name="status_disabled">DISABLED</string>
+    <string name="status_active">ACTIVE</string>
+    
+    <string name="btn_connect">CONNECT</string>
+    <string name="btn_send">SEND</string>
+    <string name="btn_overlay_start">LAUNCH FLOATING WINDOW</string>
+    <string name="btn_overlay_stop">STOP FLOATING WINDOW</string>
+
+    <!-- Default Settings -->
+    <string name="default_channel_id">-1003449298803</string>
+</resources>
+

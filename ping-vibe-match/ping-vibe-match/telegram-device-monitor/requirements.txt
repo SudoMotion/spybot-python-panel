@@ -1,0 +1,15 @@
+# Telegram Device Connection Status Monitor Dependencies
+# Compatible with Python 3.9+
+
+# Async HTTP client with connection pooling, HTTP/2, and timeout support
+httpx>=0.25.0,<1.0.0
+
+# Environment variable management (.env support)
+python-dotenv>=1.0.0,<2.0.0
+
+# Typed data models and schema validation
+pydantic>=2.0.0,<3.0.0
+
+# Development and testing (optional)
+pytest>=7.4.0,<9.0.0
+pytest-asyncio>=0.21.0,<1.0.0

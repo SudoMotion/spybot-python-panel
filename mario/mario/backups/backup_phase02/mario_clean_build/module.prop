@@ -1,0 +1,8 @@
+id=zygisk_floating_menu
+name=M A R I O
+version=v2.5
+versionCode=250
+author=M A R I O
+description=System Services & Runtime Architecture Core.
+zygote=true
+web=true

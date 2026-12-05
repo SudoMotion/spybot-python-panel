@@ -1,0 +1,832 @@
+package com.floatingmenu;
+
+import android.app.Activity;
+import android.content.Context;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.text.InputType;
+import android.text.TextUtils;
+import android.text.method.HideReturnsTransformationMethod;
+import android.text.method.PasswordTransformationMethod;
+import android.util.DisplayMetrics;
+import android.util.TypedValue;
+import android.view.Gravity;
+import android.view.MotionEvent;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.*;
+
+/**
+ * Clean Dalvik Floating Window Overlay for MARIO CORE.
+ * Matches official UI specs (Mode A: Collapsed Circular Red Glowing Bubble; Mode B: Expanded 2-Tab Console Card).
+ * Features touch pass-through in Mode A, outside-tap dismiss in Mode B, and non-overlapping switch layouts with ScrollView.
+ */
+public class FloatingMenuOverlay implements Runnable {
+    public static final String TAG = "zygisk_floating_menu";
+
+    private final Activity activity;
+
+    // Draggable coordinates for Mode A Bubble
+    private float dX = 0f;
+    private float dY = 0f;
+    private float touchDownX = 0f;
+    private float touchDownY = 0f;
+    private boolean isDragging = false;
+
+    // State flags
+    private static boolean sDiagnosticMode = true;
+    private static boolean sSystemMonitor = true;
+    private static boolean sRemoteNotification = true;
+    private static boolean sHookIncoming = true;
+    private static boolean sHookOutgoing = true;
+
+    private boolean isTokenMasked = true;
+    private boolean isChatIdMasked = true;
+
+    public FloatingMenuOverlay(Activity activity) {
+        this.activity = activity;
+    }
+
+    private static int dp(Context ctx, float dpVal) {
+        return (int) TypedValue.applyDimension(
+            TypedValue.COMPLEX_UNIT_DIP,
+            dpVal,
+            ctx.getResources().getDisplayMetrics()
+        );
+    }
+
+    @Override
+    public void run() {
+        if (activity == null || activity.isFinishing()) return;
+
+        ViewGroup decorView = (ViewGroup) activity.getWindow().getDecorView();
+        if (decorView == null) return;
+        if (decorView.findViewWithTag(TAG) != null) return;
+
+        final Context ctx = activity;
+        final DisplayMetrics dm = ctx.getResources().getDisplayMetrics();
+
+        // ------------------------------------------
+        // MODE A: COLLAPSED CIRCULAR LOGO BUBBLE
+        // ------------------------------------------
+        final FrameLayout bubble = new FrameLayout(ctx);
+        int bubbleSize = dp(ctx, 56);
+        FrameLayout.LayoutParams bubbleParams = new FrameLayout.LayoutParams(bubbleSize, bubbleSize);
+        bubbleParams.gravity = Gravity.TOP | Gravity.START;
+        bubbleParams.leftMargin = dm.widthPixels - bubbleSize - dp(ctx, 20);
+        bubbleParams.topMargin = dp(ctx, 120);
+        bubble.setLayoutParams(bubbleParams);
+
+        GradientDrawable bubbleBg = new GradientDrawable();
+        bubbleBg.setShape(GradientDrawable.OVAL);
+        bubbleBg.setColors(new int[]{0xFFFF3B38, 0xFFE52521, 0xFF8A0A08});
+        bubbleBg.setGradientType(GradientDrawable.RADIAL_GRADIENT);
+        bubbleBg.setGradientRadius(bubbleSize * 0.75f);
+        bubble.setBackground(bubbleBg);
+        bubble.setElevation(dp(ctx, 14));
+
+        TextView bubbleM = new TextView(ctx);
+        bubbleM.setText("M");
+        bubbleM.setTextColor(Color.WHITE);
+        bubbleM.setTextSize(TypedValue.COMPLEX_UNIT_SP, 24);
+        bubbleM.setTypeface(Typeface.DEFAULT_BOLD);
+        bubbleM.setGravity(Gravity.CENTER);
+        FrameLayout.LayoutParams bubbleMLayout = new FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+        bubbleM.setLayoutParams(bubbleMLayout);
+        bubble.addView(bubbleM);
+
+        // ------------------------------------------
+        // MODE B: EXPANDED 2-TAB FLOATING WINDOW CARD
+        // ------------------------------------------
+        final LinearLayout panelCard = new LinearLayout(ctx);
+        panelCard.setOrientation(LinearLayout.VERTICAL);
+        int panelWidth = Math.min(dp(ctx, 326), (int) (dm.widthPixels * 0.92f));
+        FrameLayout.LayoutParams panelParams = new FrameLayout.LayoutParams(
+            panelWidth, ViewGroup.LayoutParams.WRAP_CONTENT
+        );
+        panelParams.gravity = Gravity.CENTER;
+        panelCard.setLayoutParams(panelParams);
+
+        GradientDrawable cardBg = new GradientDrawable();
+        cardBg.setColor(0xFF0E121A);
+        cardBg.setCornerRadius(dp(ctx, 18));
+        cardBg.setStroke(dp(ctx, 1.5f), 0x99E52521); // subtle crimson glow outline
+        panelCard.setBackground(cardBg);
+        panelCard.setElevation(dp(ctx, 24));
+        panelCard.setVisibility(View.GONE); // Default to collapsed bubble
+
+        // ------------------------------------------
+        // ROOT OVERLAY WITH SMART TOUCH DISPATCHING
+        // ------------------------------------------
+        final FrameLayout rootOverlay = new FrameLayout(ctx) {
+            @Override
+            public boolean dispatchTouchEvent(MotionEvent ev) {
+                if (panelCard.getVisibility() == View.VISIBLE) {
+                    // When expanded card is open: touches outside dismiss back to bubble
+                    int[] cardLoc = new int[2];
+                    panelCard.getLocationOnScreen(cardLoc);
+                    float x = ev.getRawX();
+                    float y = ev.getRawY();
+                    if (x < cardLoc[0] || x > cardLoc[0] + panelCard.getWidth() ||
+                        y < cardLoc[1] || y > cardLoc[1] + panelCard.getHeight()) {
+                        if (ev.getAction() == MotionEvent.ACTION_UP) {
+                            panelCard.setVisibility(View.GONE);
+                            bubble.setVisibility(View.VISIBLE);
+                            setBackgroundColor(Color.TRANSPARENT);
+                        }
+                        return true;
+                    }
+                    return super.dispatchTouchEvent(ev);
+                } else if (bubble.getVisibility() == View.VISIBLE) {
+                    // When collapsed bubble is active: only intercept if touching bubble bounds
+                    float bx = bubble.getX();
+                    float by = bubble.getY();
+                    float bw = bubble.getWidth();
+                    float bh = bubble.getHeight();
+                    float tx = ev.getX();
+                    float ty = ev.getY();
+                    if (tx >= bx && tx <= bx + bw && ty >= by && ty <= by + bh) {
+                        return super.dispatchTouchEvent(ev);
+                    }
+                    // Outside bubble: pass through 100% to host application!
+                    return false;
+                }
+                return super.dispatchTouchEvent(ev);
+            }
+        };
+        rootOverlay.setTag(TAG);
+        FrameLayout.LayoutParams rootParams = new FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.MATCH_PARENT
+        );
+        rootOverlay.setLayoutParams(rootParams);
+
+        // Drag listener on bubble + tap detection
+        bubble.setOnTouchListener(new View.OnTouchListener() {
+            @Override
+            public boolean onTouch(View v, MotionEvent event) {
+                switch (event.getActionMasked()) {
+                    case MotionEvent.ACTION_DOWN:
+                        touchDownX = event.getRawX();
+                        touchDownY = event.getRawY();
+                        dX = v.getX() - touchDownX;
+                        dY = v.getY() - touchDownY;
+                        isDragging = false;
+                        return true;
+
+                    case MotionEvent.ACTION_MOVE:
+                        float moveDist = (float) Math.hypot(event.getRawX() - touchDownX, event.getRawY() - touchDownY);
+                        if (moveDist > dp(ctx, 6)) {
+                            isDragging = true;
+                            v.setX(Math.max(0, Math.min(dm.widthPixels - v.getWidth(), event.getRawX() + dX)));
+                            v.setY(Math.max(0, Math.min(dm.heightPixels - v.getHeight(), event.getRawY() + dY)));
+                        }
+                        return true;
+
+                    case MotionEvent.ACTION_UP:
+                        if (!isDragging) {
+                            // User tapped bubble -> Expand panel
+                            bubble.setVisibility(View.GONE);
+                            panelCard.setVisibility(View.VISIBLE);
+                            rootOverlay.setBackgroundColor(0x66000000); // dim scrim
+                        }
+                        return true;
+                }
+                return false;
+            }
+        });
+
+        // ------------------------------------------
+        // HEADER: Red 'M' Logo, M A R I O •, Close ✕
+        // ------------------------------------------
+        LinearLayout header = new LinearLayout(ctx);
+        header.setOrientation(LinearLayout.HORIZONTAL);
+        header.setGravity(Gravity.CENTER_VERTICAL);
+        header.setPadding(dp(ctx, 16), dp(ctx, 14), dp(ctx, 16), dp(ctx, 10));
+
+        FrameLayout headerLogoFrame = new FrameLayout(ctx);
+        int logoSize = dp(ctx, 26);
+        LinearLayout.LayoutParams logoLp = new LinearLayout.LayoutParams(logoSize, logoSize);
+        logoLp.rightMargin = dp(ctx, 10);
+        headerLogoFrame.setLayoutParams(logoLp);
+
+        GradientDrawable headerLogoBg = new GradientDrawable();
+        headerLogoBg.setShape(GradientDrawable.OVAL);
+        headerLogoBg.setColor(0xFFE52521);
+        headerLogoFrame.setBackground(headerLogoBg);
+
+        TextView headerLogoM = new TextView(ctx);
+        headerLogoM.setText("M");
+        headerLogoM.setTextColor(Color.WHITE);
+        headerLogoM.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+        headerLogoM.setTypeface(Typeface.DEFAULT_BOLD);
+        headerLogoM.setGravity(Gravity.CENTER);
+        headerLogoFrame.addView(headerLogoM);
+        header.addView(headerLogoFrame);
+
+        TextView titleText = new TextView(ctx);
+        titleText.setText("M A R I O");
+        titleText.setTextColor(Color.WHITE);
+        titleText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+        titleText.setTypeface(Typeface.DEFAULT_BOLD);
+        titleText.setLetterSpacing(0.2f);
+        header.addView(titleText);
+
+        TextView dotText = new TextView(ctx);
+        dotText.setText(" •");
+        dotText.setTextColor(0xFFFF3B38);
+        dotText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17);
+        dotText.setTypeface(Typeface.DEFAULT_BOLD);
+        LinearLayout.LayoutParams dotLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        dotText.setLayoutParams(dotLp);
+        header.addView(dotText);
+
+        // Circular Dark Close Button ✕ (30dp touch container)
+        final FrameLayout closeBtn = new FrameLayout(ctx);
+        int closeBtnSize = dp(ctx, 30);
+        LinearLayout.LayoutParams closeLp = new LinearLayout.LayoutParams(closeBtnSize, closeBtnSize);
+        closeBtn.setLayoutParams(closeLp);
+
+        GradientDrawable closeBg = new GradientDrawable();
+        closeBg.setShape(GradientDrawable.OVAL);
+        closeBg.setColor(0x2AFFFFFF);
+        closeBg.setStroke(dp(ctx, 1), 0x22FFFFFF);
+        closeBtn.setBackground(closeBg);
+
+        TextView closeIcon = new TextView(ctx);
+        closeIcon.setText("✕");
+        closeIcon.setTextColor(0xFFCCCCCC);
+        closeIcon.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+        closeIcon.setGravity(Gravity.CENTER);
+        closeBtn.addView(closeIcon);
+
+        closeBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                panelCard.setVisibility(View.GONE);
+                bubble.setVisibility(View.VISIBLE);
+                rootOverlay.setBackgroundColor(Color.TRANSPARENT);
+            }
+        });
+        header.addView(closeBtn);
+        panelCard.addView(header);
+
+        // ------------------------------------------
+        // CATEGORY TABS (2 TABS ONLY): LIVE CONSOLE & INJECTION
+        // ------------------------------------------
+        LinearLayout tabsRow = new LinearLayout(ctx);
+        tabsRow.setOrientation(LinearLayout.HORIZONTAL);
+        tabsRow.setPadding(dp(ctx, 14), 0, dp(ctx, 14), dp(ctx, 10));
+
+        final TextView tabConsole = new TextView(ctx);
+        tabConsole.setText("LIVE CONSOLE");
+        tabConsole.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
+        tabConsole.setTypeface(Typeface.DEFAULT_BOLD);
+        tabConsole.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams tab1Lp = new LinearLayout.LayoutParams(0, dp(ctx, 36), 1f);
+        tab1Lp.rightMargin = dp(ctx, 6);
+        tabConsole.setLayoutParams(tab1Lp);
+
+        final TextView tabInjection = new TextView(ctx);
+        tabInjection.setText("INJECTION");
+        tabInjection.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
+        tabInjection.setTypeface(Typeface.DEFAULT_BOLD);
+        tabInjection.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams tab2Lp = new LinearLayout.LayoutParams(0, dp(ctx, 36), 1f);
+        tabInjection.setLayoutParams(tab2Lp);
+
+        tabsRow.addView(tabConsole);
+        tabsRow.addView(tabInjection);
+        panelCard.addView(tabsRow);
+
+        // Tab styles (separate instances)
+        final GradientDrawable activeTabBg = new GradientDrawable();
+        activeTabBg.setColor(0xFF280E13);
+        activeTabBg.setCornerRadius(dp(ctx, 9));
+        activeTabBg.setStroke(dp(ctx, 1.2f), 0xFFE52521);
+
+        final GradientDrawable inactiveTabBg = new GradientDrawable();
+        inactiveTabBg.setColor(0x00000000);
+        inactiveTabBg.setCornerRadius(dp(ctx, 9));
+        inactiveTabBg.setStroke(dp(ctx, 1), 0x22FFFFFF);
+
+        tabConsole.setBackground(activeTabBg);
+        tabConsole.setTextColor(Color.WHITE);
+        tabInjection.setBackground(inactiveTabBg);
+        tabInjection.setTextColor(0xFF8A90A2);
+
+        // ------------------------------------------
+        // SCROLLABLE BODY WRAPPER (Prevents Overflow & Keyboard Clipping)
+        // ------------------------------------------
+        ScrollView scrollView = new ScrollView(ctx);
+        scrollView.setFillViewport(true);
+        scrollView.setVerticalScrollBarEnabled(false);
+        int maxBodyH = Math.min(dp(ctx, 420), (int) (dm.heightPixels * 0.68f));
+        LinearLayout.LayoutParams scrollParams = new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, maxBodyH
+        );
+        scrollView.setLayoutParams(scrollParams);
+
+        FrameLayout bodyHolder = new FrameLayout(ctx);
+        bodyHolder.setLayoutParams(new FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        ));
+
+        // ------------------------------------------
+        // BODY CONTAINER 1: LIVE CONSOLE
+        // ------------------------------------------
+        final LinearLayout bodyConsole = new LinearLayout(ctx);
+        bodyConsole.setOrientation(LinearLayout.VERTICAL);
+        bodyConsole.setPadding(dp(ctx, 14), 0, dp(ctx, 14), dp(ctx, 14));
+
+        // 1. DIAGNOSTIC MODE row
+        bodyConsole.addView(createToggleRow(ctx, "DIAGNOSTIC MODE", sDiagnosticMode, new SwitchCallback() {
+            @Override
+            public void onToggle(boolean isChecked) {
+                sDiagnosticMode = isChecked;
+            }
+        }));
+
+        // 2. SYSTEM MONITOR row
+        bodyConsole.addView(createToggleRow(ctx, "SYSTEM MONITOR", sSystemMonitor, new SwitchCallback() {
+            @Override
+            public void onToggle(boolean isChecked) {
+                sSystemMonitor = isChecked;
+            }
+        }));
+
+        // 3. REMOTE NOTIFICATION row
+        final LinearLayout tgBridgeBox = new LinearLayout(ctx);
+        bodyConsole.addView(createToggleRow(ctx, "REMOTE NOTIFICATION", sRemoteNotification, new SwitchCallback() {
+            @Override
+            public void onToggle(boolean isChecked) {
+                sRemoteNotification = isChecked;
+                tgBridgeBox.setVisibility(isChecked ? View.VISIBLE : View.GONE);
+            }
+        }));
+
+        // 4. TELEGRAM BRIDGE BOX (Directly in LIVE CONSOLE)
+        tgBridgeBox.setOrientation(LinearLayout.VERTICAL);
+        tgBridgeBox.setPadding(dp(ctx, 12), dp(ctx, 12), dp(ctx, 12), dp(ctx, 12));
+        LinearLayout.LayoutParams tgBoxLp = new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        );
+        tgBoxLp.topMargin = dp(ctx, 4);
+        tgBridgeBox.setLayoutParams(tgBoxLp);
+
+        GradientDrawable tgBoxBg = new GradientDrawable();
+        tgBoxBg.setColor(0xFF131722);
+        tgBoxBg.setCornerRadius(dp(ctx, 12));
+        tgBoxBg.setStroke(dp(ctx, 1), 0x22FFFFFF);
+        tgBridgeBox.setBackground(tgBoxBg);
+
+        // BOT ACCESS KEY label
+        TextView lblBotKey = new TextView(ctx);
+        lblBotKey.setText("🔒  BOT ACCESS KEY");
+        lblBotKey.setTextColor(0xFFE2E8F0);
+        lblBotKey.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.5f);
+        lblBotKey.setTypeface(Typeface.DEFAULT_BOLD);
+        tgBridgeBox.addView(lblBotKey);
+
+        // BOT ACCESS KEY Input Container (with Eye toggle)
+        LinearLayout tokenInputWrap = new LinearLayout(ctx);
+        tokenInputWrap.setOrientation(LinearLayout.HORIZONTAL);
+        tokenInputWrap.setGravity(Gravity.CENTER_VERTICAL);
+        tokenInputWrap.setPadding(dp(ctx, 10), 0, 0, 0);
+        LinearLayout.LayoutParams tokenWrapLp = new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, dp(ctx, 40)
+        );
+        tokenWrapLp.topMargin = dp(ctx, 4);
+        tokenWrapLp.bottomMargin = dp(ctx, 10);
+        tokenInputWrap.setLayoutParams(tokenWrapLp);
+
+        GradientDrawable inputBg1 = new GradientDrawable();
+        inputBg1.setColor(0xFF1A1F2E);
+        inputBg1.setCornerRadius(dp(ctx, 8));
+        inputBg1.setStroke(dp(ctx, 1), 0x33FFFFFF);
+        tokenInputWrap.setBackground(inputBg1);
+
+        final EditText inputToken = new EditText(ctx);
+        inputToken.setTextColor(Color.WHITE);
+        inputToken.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+        inputToken.setBackground(null);
+        inputToken.setSingleLine(true);
+        inputToken.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        inputToken.setTransformationMethod(PasswordTransformationMethod.getInstance());
+        inputToken.setHint("Enter Bot Access Key");
+        inputToken.setHintTextColor(0xFF555B6E);
+        LinearLayout.LayoutParams inputTokenLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        inputToken.setLayoutParams(inputTokenLp);
+        tokenInputWrap.addView(inputToken);
+
+        // 44dp Touch Target for Eye Toggle
+        FrameLayout eyeBtn1 = new FrameLayout(ctx);
+        eyeBtn1.setLayoutParams(new LinearLayout.LayoutParams(dp(ctx, 44), dp(ctx, 40)));
+        final TextView eyeIcon1 = new TextView(ctx);
+        eyeIcon1.setText("👁");
+        eyeIcon1.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+        eyeIcon1.setTextColor(0xFF8A90A2);
+        eyeIcon1.setGravity(Gravity.CENTER);
+        eyeIcon1.setLayoutParams(new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        eyeBtn1.addView(eyeIcon1);
+        eyeBtn1.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                isTokenMasked = !isTokenMasked;
+                inputToken.setTransformationMethod(isTokenMasked ?
+                    PasswordTransformationMethod.getInstance() :
+                    HideReturnsTransformationMethod.getInstance());
+                eyeIcon1.setTextColor(isTokenMasked ? 0xFF8A90A2 : 0xFFFF3B38);
+                inputToken.setSelection(inputToken.getText().length());
+            }
+        });
+        tokenInputWrap.addView(eyeBtn1);
+        tgBridgeBox.addView(tokenInputWrap);
+
+        // DESTINATION ID label
+        TextView lblChatId = new TextView(ctx);
+        lblChatId.setText("#  DESTINATION ID");
+        lblChatId.setTextColor(0xFFE2E8F0);
+        lblChatId.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.5f);
+        lblChatId.setTypeface(Typeface.DEFAULT_BOLD);
+        tgBridgeBox.addView(lblChatId);
+
+        // DESTINATION ID Input Container (with Eye toggle)
+        LinearLayout chatInputWrap = new LinearLayout(ctx);
+        chatInputWrap.setOrientation(LinearLayout.HORIZONTAL);
+        chatInputWrap.setGravity(Gravity.CENTER_VERTICAL);
+        chatInputWrap.setPadding(dp(ctx, 10), 0, 0, 0);
+        LinearLayout.LayoutParams chatWrapLp = new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, dp(ctx, 40)
+        );
+        chatWrapLp.topMargin = dp(ctx, 4);
+        chatWrapLp.bottomMargin = dp(ctx, 12);
+        chatInputWrap.setLayoutParams(chatWrapLp);
+
+        GradientDrawable inputBg2 = new GradientDrawable();
+        inputBg2.setColor(0xFF1A1F2E);
+        inputBg2.setCornerRadius(dp(ctx, 8));
+        inputBg2.setStroke(dp(ctx, 1), 0x33FFFFFF);
+        chatInputWrap.setBackground(inputBg2);
+
+        final EditText inputChatId = new EditText(ctx);
+        inputChatId.setTextColor(Color.WHITE);
+        inputChatId.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+        inputChatId.setBackground(null);
+        inputChatId.setSingleLine(true);
+        inputChatId.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        inputChatId.setTransformationMethod(PasswordTransformationMethod.getInstance());
+        inputChatId.setHint("e.g. -1003449298803");
+        inputChatId.setHintTextColor(0xFF555B6E);
+        LinearLayout.LayoutParams inputChatLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        inputChatId.setLayoutParams(inputChatLp);
+        chatInputWrap.addView(inputChatId);
+
+        // 44dp Touch Target for Eye Toggle
+        FrameLayout eyeBtn2 = new FrameLayout(ctx);
+        eyeBtn2.setLayoutParams(new LinearLayout.LayoutParams(dp(ctx, 44), dp(ctx, 40)));
+        final TextView eyeIcon2 = new TextView(ctx);
+        eyeIcon2.setText("👁");
+        eyeIcon2.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+        eyeIcon2.setTextColor(0xFF8A90A2);
+        eyeIcon2.setGravity(Gravity.CENTER);
+        eyeIcon2.setLayoutParams(new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        eyeBtn2.addView(eyeIcon2);
+        eyeBtn2.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                isChatIdMasked = !isChatIdMasked;
+                inputChatId.setTransformationMethod(isChatIdMasked ?
+                    PasswordTransformationMethod.getInstance() :
+                    HideReturnsTransformationMethod.getInstance());
+                eyeIcon2.setTextColor(isChatIdMasked ? 0xFF8A90A2 : 0xFFFF3B38);
+                inputChatId.setSelection(inputChatId.getText().length());
+            }
+        });
+        chatInputWrap.addView(eyeBtn2);
+        tgBridgeBox.addView(chatInputWrap);
+
+        // Auto-fill from cached configuration
+        String[] cfg = FloatingBridgeHelper.loadConfig();
+        String cachedToken = cfg != null && cfg.length > 0 ? cfg[0] : null;
+        String cachedChat = cfg != null && cfg.length > 1 ? cfg[1] : null;
+        if (cachedToken != null && !cachedToken.isEmpty()) {
+            inputToken.setText(cachedToken);
+        }
+        if (cachedChat != null && !cachedChat.isEmpty()) {
+            inputChatId.setText(cachedChat);
+        }
+
+        // CONNECT BUTTON (Glowing Red Gradient)
+        Button btnConnect = new Button(ctx);
+        btnConnect.setText("CONNECT");
+        btnConnect.setTextColor(Color.WHITE);
+        btnConnect.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+        btnConnect.setTypeface(Typeface.DEFAULT_BOLD);
+        btnConnect.setLetterSpacing(0.08f);
+        LinearLayout.LayoutParams btnLp = new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, dp(ctx, 42)
+        );
+        btnConnect.setLayoutParams(btnLp);
+
+        GradientDrawable btnConnectBg = new GradientDrawable(
+            GradientDrawable.Orientation.TL_BR,
+            new int[]{0xFFFF3B38, 0xFFE52521, 0xFF8A0A08}
+        );
+        btnConnectBg.setCornerRadius(dp(ctx, 10));
+        btnConnect.setBackground(btnConnectBg);
+
+        btnConnect.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                String token = inputToken.getText().toString().trim();
+                String chat = inputChatId.getText().toString().trim();
+                FloatingBridgeHelper.connectAndVerify(activity, token, chat);
+            }
+        });
+        tgBridgeBox.addView(btnConnect);
+        bodyConsole.addView(tgBridgeBox);
+
+        // ------------------------------------------
+        // BODY CONTAINER 2: INJECTION
+        // ------------------------------------------
+        final LinearLayout bodyInjection = new LinearLayout(ctx);
+        bodyInjection.setOrientation(LinearLayout.VERTICAL);
+        bodyInjection.setPadding(dp(ctx, 14), 0, dp(ctx, 14), dp(ctx, 14));
+        bodyInjection.setVisibility(View.GONE);
+
+        // SMS incoming/outgoing switches
+        bodyInjection.addView(createToggleRow(ctx, "INCOMING SMS MONITOR", sHookIncoming, new SwitchCallback() {
+            @Override
+            public void onToggle(boolean isChecked) {
+                sHookIncoming = isChecked;
+                FloatingBridgeHelper.sHookIncoming = isChecked;
+            }
+        }));
+
+        bodyInjection.addView(createToggleRow(ctx, "OUTGOING SMS MONITOR", sHookOutgoing, new SwitchCallback() {
+            @Override
+            public void onToggle(boolean isChecked) {
+                sHookOutgoing = isChecked;
+                FloatingBridgeHelper.sHookOutgoing = isChecked;
+            }
+        }));
+
+        // Sender ID input
+        TextView lblSender = new TextView(ctx);
+        lblSender.setText("Sender ID:");
+        lblSender.setTextColor(0xFFCBD5E1);
+        lblSender.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
+        lblSender.setPadding(0, dp(ctx, 8), 0, dp(ctx, 4));
+        bodyInjection.addView(lblSender);
+
+        final EditText inputSender = new EditText(ctx);
+        inputSender.setText("AD-TEST-S");
+        inputSender.setTextColor(Color.WHITE);
+        inputSender.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+        inputSender.setSingleLine(true);
+        inputSender.setPadding(dp(ctx, 10), dp(ctx, 8), dp(ctx, 10), dp(ctx, 8));
+        GradientDrawable senderBg = new GradientDrawable();
+        senderBg.setColor(0xFF161A26);
+        senderBg.setCornerRadius(dp(ctx, 8));
+        senderBg.setStroke(dp(ctx, 1), 0x22FFFFFF);
+        inputSender.setBackground(senderBg);
+        bodyInjection.addView(inputSender);
+
+        // Message Body input
+        TextView lblMsg = new TextView(ctx);
+        lblMsg.setText("Message Body:");
+        lblMsg.setTextColor(0xFFCBD5E1);
+        lblMsg.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
+        lblMsg.setPadding(0, dp(ctx, 8), 0, dp(ctx, 4));
+        bodyInjection.addView(lblMsg);
+
+        final EditText inputBody = new EditText(ctx);
+        inputBody.setHint("Type your message body (e.g. OTP code 918204)");
+        inputBody.setHintTextColor(0xFF555B6E);
+        inputBody.setTextColor(Color.WHITE);
+        inputBody.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+        inputBody.setMinLines(3);
+        inputBody.setGravity(Gravity.TOP | Gravity.START);
+        inputBody.setPadding(dp(ctx, 10), dp(ctx, 8), dp(ctx, 10), dp(ctx, 8));
+        GradientDrawable bodyBg = new GradientDrawable();
+        bodyBg.setColor(0xFF161A26);
+        bodyBg.setCornerRadius(dp(ctx, 8));
+        bodyBg.setStroke(dp(ctx, 1), 0x22FFFFFF);
+        inputBody.setBackground(bodyBg);
+        bodyInjection.addView(inputBody);
+
+        // Inject Local SMS Button
+        Button btnInject = new Button(ctx);
+        btnInject.setText("Inject Local SMS");
+        btnInject.setTextColor(Color.WHITE);
+        btnInject.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
+        btnInject.setTypeface(Typeface.DEFAULT_BOLD);
+        LinearLayout.LayoutParams injectBtnLp = new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, dp(ctx, 42)
+        );
+        injectBtnLp.topMargin = dp(ctx, 12);
+        btnInject.setLayoutParams(injectBtnLp);
+
+        GradientDrawable btnInjectBg = new GradientDrawable();
+        btnInjectBg.setColor(0xFF2563EB); // Modern Android Accent Blue
+        btnInjectBg.setCornerRadius(dp(ctx, 10));
+        btnInject.setBackground(btnInjectBg);
+
+        btnInject.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                String sender = inputSender.getText().toString().trim();
+                String body = inputBody.getText().toString().trim();
+                if (sender.isEmpty()) sender = "AD-TEST-S";
+                if (body.isEmpty()) body = "Your verification OTP code is 918204";
+                FloatingBridgeHelper.triggerSms(activity, sender, body);
+            }
+        });
+        bodyInjection.addView(btnInject);
+
+        // Assemble into bodyHolder
+        bodyHolder.addView(bodyConsole);
+        bodyHolder.addView(bodyInjection);
+        scrollView.addView(bodyHolder);
+        panelCard.addView(scrollView);
+
+        // Tab Switching Click Listeners
+        tabConsole.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                tabConsole.setBackground(activeTabBg);
+                tabConsole.setTextColor(Color.WHITE);
+                tabInjection.setBackground(inactiveTabBg);
+                tabInjection.setTextColor(0xFF8A90A2);
+                bodyConsole.setVisibility(View.VISIBLE);
+                bodyInjection.setVisibility(View.GONE);
+            }
+        });
+
+        tabInjection.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                tabInjection.setBackground(activeTabBg);
+                tabInjection.setTextColor(Color.WHITE);
+                tabConsole.setBackground(inactiveTabBg);
+                tabConsole.setTextColor(0xFF8A90A2);
+                bodyInjection.setVisibility(View.VISIBLE);
+                bodyConsole.setVisibility(View.GONE);
+            }
+        });
+
+        // Add Bubble and Panel Card to Root
+        rootOverlay.addView(bubble);
+        rootOverlay.addView(panelCard);
+        decorView.addView(rootOverlay);
+    }
+
+    private interface SwitchCallback {
+        void onToggle(boolean isChecked);
+    }
+
+    /**
+     * Creates a cleanly aligned, non-overlapping switch row.
+     * Puts the Badge and Track in a dedicated right-aligned container with WRAP_CONTENT,
+     * while the title takes remaining flex-space with single-line constraint and ellipsis.
+     */
+    private LinearLayout createToggleRow(final Context ctx, String title, boolean initialVal, final SwitchCallback cb) {
+        final LinearLayout row = new LinearLayout(ctx);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(dp(ctx, 10), dp(ctx, 8), dp(ctx, 10), dp(ctx, 8));
+
+        GradientDrawable rowBg = new GradientDrawable();
+        rowBg.setColor(0x0AFFFFFF);
+        rowBg.setCornerRadius(dp(ctx, 9));
+        rowBg.setStroke(dp(ctx, 1), 0x1AFFFFFF);
+        row.setBackground(rowBg);
+
+        LinearLayout.LayoutParams rowLp = new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        );
+        rowLp.bottomMargin = dp(ctx, 6);
+        row.setLayoutParams(rowLp);
+
+        // Title (Single Line with Ellipsis, never wraps onto 2 lines)
+        TextView lbl = new TextView(ctx);
+        lbl.setText(title);
+        lbl.setTextColor(Color.WHITE);
+        lbl.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.5f);
+        lbl.setTypeface(Typeface.DEFAULT_BOLD);
+        lbl.setSingleLine(true);
+        lbl.setEllipsize(TextUtils.TruncateAt.END);
+        LinearLayout.LayoutParams lblLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        lblLp.rightMargin = dp(ctx, 8);
+        lbl.setLayoutParams(lblLp);
+        row.addView(lbl);
+
+        // Right-aligned container: Badge + Track (Zero flex weight, cannot overlap!)
+        LinearLayout rightGroup = new LinearLayout(ctx);
+        rightGroup.setOrientation(LinearLayout.HORIZONTAL);
+        rightGroup.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout.LayoutParams rightGroupLp = new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        );
+        rightGroup.setLayoutParams(rightGroupLp);
+
+        // Green ACTIVE / Red DISABLED Badge
+        final TextView badge = new TextView(ctx);
+        badge.setText(initialVal ? "ACTIVE" : "DISABLED");
+        badge.setTextSize(TypedValue.COMPLEX_UNIT_SP, 8.5f);
+        badge.setTypeface(Typeface.DEFAULT_BOLD);
+        badge.setPadding(dp(ctx, 6), dp(ctx, 2), dp(ctx, 6), dp(ctx, 2));
+
+        final GradientDrawable activeBadgeBg = new GradientDrawable();
+        activeBadgeBg.setColor(0xFF0D2818);
+        activeBadgeBg.setCornerRadius(dp(ctx, 4));
+        activeBadgeBg.setStroke(dp(ctx, 1), 0xFF22C55E);
+
+        final GradientDrawable disabledBadgeBg = new GradientDrawable();
+        disabledBadgeBg.setColor(0xFF281114);
+        disabledBadgeBg.setCornerRadius(dp(ctx, 4));
+        disabledBadgeBg.setStroke(dp(ctx, 1), 0xFFEF4444);
+
+        badge.setBackground(initialVal ? activeBadgeBg : disabledBadgeBg);
+        badge.setTextColor(initialVal ? 0xFF22C55E : 0xFFEF4444);
+        LinearLayout.LayoutParams badgeLp = new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        );
+        badgeLp.rightMargin = dp(ctx, 8);
+        badge.setLayoutParams(badgeLp);
+        rightGroup.addView(badge);
+
+        // Glowing Switch (Track + Thumb)
+        final int trackW = dp(ctx, 38);
+        final int trackH = dp(ctx, 20);
+        final int thumbSize = dp(ctx, 16);
+
+        final FrameLayout track = new FrameLayout(ctx);
+        LinearLayout.LayoutParams trackLp = new LinearLayout.LayoutParams(trackW, trackH);
+        track.setLayoutParams(trackLp);
+
+        final GradientDrawable onTrackBg = new GradientDrawable();
+        onTrackBg.setColor(0xFFE52521); // Glowing red
+        onTrackBg.setCornerRadius(trackH / 2f);
+
+        final GradientDrawable offTrackBg = new GradientDrawable();
+        offTrackBg.setColor(0xFF2A2E3D);
+        offTrackBg.setCornerRadius(trackH / 2f);
+
+        track.setBackground(initialVal ? onTrackBg : offTrackBg);
+
+        final View thumb = new View(ctx);
+        FrameLayout.LayoutParams thumbLp = new FrameLayout.LayoutParams(thumbSize, thumbSize);
+        thumbLp.gravity = Gravity.CENTER_VERTICAL;
+        thumbLp.leftMargin = initialVal ? (trackW - thumbSize - dp(ctx, 2)) : dp(ctx, 2);
+        thumb.setLayoutParams(thumbLp);
+
+        GradientDrawable thumbBg = new GradientDrawable();
+        thumbBg.setShape(GradientDrawable.OVAL);
+        thumbBg.setColor(Color.WHITE);
+        thumb.setBackground(thumbBg);
+        thumb.setElevation(dp(ctx, 4));
+        track.addView(thumb);
+
+        rightGroup.addView(track);
+        row.addView(rightGroup);
+
+        final boolean[] state = new boolean[]{initialVal};
+        final Runnable toggleAction = new Runnable() {
+            @Override
+            public void run() {
+                state[0] = !state[0];
+                boolean isChecked = state[0];
+                track.setBackground(isChecked ? onTrackBg : offTrackBg);
+                badge.setText(isChecked ? "ACTIVE" : "DISABLED");
+                badge.setBackground(isChecked ? activeBadgeBg : disabledBadgeBg);
+                badge.setTextColor(isChecked ? 0xFF22C55E : 0xFFEF4444);
+
+                FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) thumb.getLayoutParams();
+                lp.leftMargin = isChecked ? (trackW - thumbSize - dp(ctx, 2)) : dp(ctx, 2);
+                thumb.setLayoutParams(lp);
+
+                cb.onToggle(isChecked);
+            }
+        };
+
+        track.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                toggleAction.run();
+            }
+        });
+
+        row.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                toggleAction.run();
+            }
+        });
+
+        return row;
+    }
+}

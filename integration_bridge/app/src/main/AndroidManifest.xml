@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    package="com.bridge.integration">
+
+    <!-- Essential Network Permissions for local socket / loopback probes -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!-- Android 11+ Package Visibility for target applications -->
+    <queries>
+        <package android:name="com.mario.core" />
+        <package android:name="com.vibematch.dating" />
+    </queries>
+
+    <application
+        android:allowBackup="false"
+        android:dataExtractionRules="@null"
+        android:fullBackupContent="false"
+        android:icon="@android:drawable/sym_def_app_icon"
+        android:label="@string/app_name"
+        android:roundIcon="@android:drawable/sym_def_app_icon"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.IntegrationBridge"
+        android:usesCleartextTraffic="true"
+        tools:targetApi="34">
+
+        <activity
+            android:name=".ui.MainActivity"
+            android:exported="true"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Inbound Test Receiver: allows peer apps to report test feedback back to Bridge -->
+        <receiver
+            android:name=".connector.BridgeFeedbackReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.bridge.integration.ACTION_TEST_FEEDBACK" />
+            </intent-filter>
+        </receiver>
+
+    </application>
+
+</manifest>

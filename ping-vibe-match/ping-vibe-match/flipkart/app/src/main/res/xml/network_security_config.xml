@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- Restrict certificate trust exclusively to official Android System CAs -->
+    <!-- Blocks HTTP Toolkit, Burp Suite, and Charles Proxy from decrypting HTTPS traffic on all domains -->
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

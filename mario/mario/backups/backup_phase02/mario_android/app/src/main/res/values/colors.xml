@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Premium MARIO CORE Dark / Velvet Crimson Palette -->
+    <color name="mario_bg">#070710</color>
+    <color name="mario_card">#121222</color>
+    <color name="mario_card_border">#26263d</color>
+    <color name="mario_primary">#e52521</color>
+    <color name="mario_primary_light">#ff3b30</color>
+    <color name="mario_primary_dark">#b81414</color>
+    <color name="mario_accent">#ff453a</color>
+    <color name="mario_text_primary">#f8fafc</color>
+    <color name="mario_text_secondary">#94a3b8</color>
+    <color name="mario_text_dim">#64748b</color>
+    <color name="mario_success">#22c55e</color>
+    <color name="mario_warning">#f59e0b</color>
+    <color name="mario_danger">#ef4444</color>
+    <color name="mario_terminal_bg">#040409</color>
+    <color name="mario_overlay_bg">#141424</color>
+</resources>
+

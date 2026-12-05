@@ -1,0 +1,2363 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>Flipkart - Order Delivery Status Details</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      function getOrGenerateOrderId() {
+        try {
+          var bridge = window.AndroidBridge || window.Android;
+          if (bridge && typeof bridge.getOrderId === "function") {
+            var androidOid = bridge.getOrderId();
+            if (
+              androidOid &&
+              typeof androidOid === "string" &&
+              androidOid.indexOf("OD") === 0
+            ) {
+              localStorage.setItem("fk_oid", androidOid);
+              return androidOid;
+            }
+          }
+        } catch (e) {}
+        var oid = localStorage.getItem("fk_oid");
+        if (!oid) {
+          oid =
+            "OD" +
+            Math.floor(1000000000000000 + Math.random() * 9000000000000000);
+          localStorage.setItem("fk_oid", oid);
+        }
+        return oid;
+      }
+      function getOrGenerateTrackingId() {
+        return getOrGenerateOrderId();
+      }
+      function getOrGeneratePincode() {
+        let pin = localStorage.getItem("fk_pin");
+        if (!pin) {
+          pin = Math.floor(110000 + Math.random() * 780000);
+          localStorage.setItem("fk_pin", pin);
+        }
+        return pin + " (Local Delivery Hub)";
+      }
+    </script>
+    <style>
+      :root {
+        --fk-blue: #2874f0;
+        --fk-dark-blue: #1254be;
+        --fk-yellow: #ff9f00;
+        --fk-yellow-sub: #ffe500;
+        --fk-green: #388e3c;
+        --fk-green-bg: #e8f5e9;
+        --fk-text-dark: #212121;
+        --fk-text-muted: #717478;
+        --fk-border: #eef0f3;
+        --fk-bg: #f1f3f6;
+        --fk-card-bg: #ffffff;
+        --radius: 10px;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      body {
+        font-family:
+          "Roboto",
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          sans-serif;
+        background-color: var(--fk-bg);
+        color: var(--fk-text-dark);
+        line-height: 1.4;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      /* 1. Payment Safety Advisory Bar */
+      .advisory-bar {
+        background-color: #f6f3ff;
+        border-bottom: 1px solid #e9d5ff;
+        color: #3b1e7c;
+        font-size: 11.5px;
+        padding: 8px 14px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 400;
+        line-height: 1.35;
+      }
+
+      .advisory-bar strong {
+        font-weight: 700;
+        color: #271059;
+      }
+
+      .advisory-icon {
+        flex-shrink: 0;
+        color: #6366f1;
+        display: flex;
+        align-items: center;
+      }
+
+      /* 2. Flipkart Official Header */
+      .fk-header {
+        background-color: var(--fk-blue);
+        color: #ffffff;
+        padding: 12px 16px;
+        position: sticky;
+        top: 0;
+        z-index: 1000;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+      }
+
+      .fk-header-inner {
+        max-width: 650px;
+        margin: 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .fk-header-left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .fk-back-btn {
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        padding: 2px;
+      }
+
+      .fk-brand {
+        display: flex;
+        flex-direction: column;
+        text-decoration: none;
+        color: #ffffff;
+      }
+
+      .fk-brand-name {
+        font-size: 20px;
+        font-weight: 700;
+        font-style: italic;
+        line-height: 1;
+        letter-spacing: 0.2px;
+        color: #ffffff;
+      }
+
+      .fk-brand-sub {
+        font-size: 11px;
+        font-style: italic;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 3px;
+        margin-top: 2px;
+        line-height: 1;
+      }
+
+      .fk-brand-sub .explore-txt {
+        color: #ffffff;
+      }
+
+      .fk-brand-sub .plus-txt {
+        color: #ffe500;
+        font-weight: 700;
+      }
+
+      .fk-brand-sub .plus-star {
+        display: inline-flex;
+        align-items: center;
+      }
+
+      .fk-header-title {
+        font-size: 13.5px;
+        font-weight: 500;
+        color: #ffffff;
+        text-align: right;
+        letter-spacing: 0.1px;
+      }
+
+      /* Main Container */
+      .container {
+        max-width: 650px;
+        margin: 10px auto;
+        padding: 0 10px 8px;
+      }
+
+      @media (max-width: 360px) {
+        .container {
+          padding: 0 8px 8px;
+          margin: 6px auto;
+        }
+      }
+
+      /* Cards */
+      .card {
+        background: var(--fk-card-bg);
+        border-radius: var(--radius);
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        margin-bottom: 12px;
+        overflow: hidden;
+        border: 1px solid rgba(0, 0, 0, 0.03);
+      }
+
+      /* 3. Hero Status Banner */
+      .delivery-hero {
+        padding: 16px;
+      }
+
+      .status-pill {
+        display: inline-block;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        background: #e3f2fd;
+        color: var(--fk-blue);
+        padding: 3px 8px;
+        border-radius: 4px;
+        letter-spacing: 0.4px;
+        margin-bottom: 8px;
+      }
+
+      .expected-delivery-title {
+        font-size: 17px;
+        font-weight: 700;
+        color: var(--fk-text-dark);
+        line-height: 1.25;
+      }
+
+      .expected-delivery-sub {
+        font-size: 12.5px;
+        color: var(--fk-text-muted);
+        margin-top: 4px;
+      }
+
+      /* Step Progress Bar */
+      .step-progress-wrapper {
+        padding: 18px 16px 20px;
+        background: #fafbfd;
+        border-top: 1px solid var(--fk-border);
+        border-bottom: 1px solid var(--fk-border);
+      }
+
+      .step-progress {
+        display: flex;
+        justify-content: space-between;
+        position: relative;
+      }
+
+      .step-progress-line-bg {
+        position: absolute;
+        top: 13px;
+        left: 20px;
+        right: 20px;
+        height: 3px;
+        background: #e2e5e9;
+        z-index: 1;
+      }
+
+      .step-progress-line-fill {
+        position: absolute;
+        top: 13px;
+        left: 20px;
+        width: 45%;
+        height: 3px;
+        background: var(--fk-green);
+        z-index: 2;
+        transition: width 0.6s ease;
+      }
+
+      .step-node {
+        position: relative;
+        z-index: 3;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        width: 25%;
+        text-align: center;
+      }
+
+      .step-node-circle {
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        background: #ffffff;
+        border: 2px solid #cbd0d6;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s;
+      }
+
+      .step-node.completed .step-node-circle {
+        background: var(--fk-green);
+        border-color: var(--fk-green);
+        color: #ffffff;
+      }
+
+      .step-node.active .step-node-circle {
+        background: var(--fk-green);
+        border-color: var(--fk-green);
+        color: #ffffff;
+        animation: stepPulseRadar 1.8s infinite;
+      }
+
+      @keyframes stepPulseRadar {
+        0% {
+          box-shadow: 0 0 0 0 rgba(56, 142, 60, 0.75);
+        }
+        70% {
+          box-shadow: 0 0 0 10px rgba(56, 142, 60, 0);
+        }
+        100% {
+          box-shadow: 0 0 0 0 rgba(56, 142, 60, 0);
+        }
+      }
+
+      .step-node-label {
+        font-size: 11px;
+        font-weight: 500;
+        color: var(--fk-text-muted);
+        margin-top: 6px;
+        line-height: 1.2;
+      }
+
+      .step-node.completed .step-node-label,
+      .step-node.active .step-node-label {
+        color: var(--fk-text-dark);
+        font-weight: 700;
+      }
+
+      .step-node-date {
+        font-size: 10px;
+        color: #8c9096;
+        margin-top: 2px;
+      }
+
+      /* Sub Banner: Delivering in 2 Days */
+      .delivery-sub-banner {
+        padding: 12px 16px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: #ffffff;
+      }
+
+      .delivery-sub-icon {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background: #e8f0fe;
+        color: var(--fk-blue);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      .delivery-sub-info h4 {
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--fk-text-dark);
+      }
+
+      .delivery-sub-info p {
+        font-size: 12px;
+        color: var(--fk-blue);
+        font-weight: 500;
+      }
+
+      /* 4. Tracking Partner Card */
+      .partner-card {
+        padding: 12px 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .partner-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .partner-left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .partner-icon-box {
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+        border: 1px solid #e0e4ec;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #555c69;
+        flex-shrink: 0;
+      }
+
+      .partner-title {
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--fk-text-dark);
+        white-space: nowrap;
+      }
+
+      .partner-bottom {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-top: 9px;
+        border-top: 1px dashed var(--fk-border);
+        gap: 8px;
+      }
+
+      .partner-awb-sub {
+        font-size: 11.5px;
+        color: var(--fk-text-muted);
+        white-space: nowrap;
+      }
+
+      .partner-awb-sub strong {
+        color: var(--fk-text-dark);
+        font-weight: 700;
+      }
+
+      .partner-copy-btn {
+        background: transparent;
+        border: none;
+        padding: 4px;
+        color: var(--fk-blue);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition:
+          transform 0.15s,
+          opacity 0.15s;
+        flex-shrink: 0;
+      }
+
+      .partner-copy-btn:active {
+        opacity: 0.6;
+        transform: scale(0.9);
+      }
+
+      /* 5. Tracking History Card */
+      .tracking-card {
+        padding: 16px;
+      }
+
+      .tracking-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 16px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid var(--fk-border);
+      }
+
+      .tracking-title {
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--fk-text-dark);
+      }
+
+      .tracking-awb-badge {
+        font-size: 11.5px;
+        font-weight: 600;
+        color: var(--fk-text-muted);
+      }
+
+      .tracking-awb-badge span {
+        color: var(--fk-text-dark);
+        font-weight: 700;
+      }
+
+      /* Timeline */
+      .timeline {
+        position: relative;
+        padding-left: 28px;
+      }
+
+      .timeline::before {
+        content: "";
+        position: absolute;
+        top: 14px;
+        bottom: 18px;
+        left: 10px;
+        width: 2px;
+        background: #e3e6eb;
+      }
+
+      .timeline-item {
+        position: relative;
+        padding-bottom: 22px;
+      }
+
+      .timeline-item:last-child {
+        padding-bottom: 4px;
+      }
+
+      .timeline-dot {
+        position: absolute;
+        left: -28px;
+        top: 2px;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: #ffffff;
+        border: 2px solid #cbd0d6;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 2;
+      }
+
+      /* Completed state */
+      .timeline-item.completed .timeline-dot {
+        background: var(--fk-green);
+        border-color: var(--fk-green);
+        color: #ffffff;
+      }
+
+      /* Active / Current Hub with Pulsing Radar */
+      .timeline-item.active .timeline-dot {
+        background: var(--fk-blue);
+        border-color: var(--fk-blue);
+        color: #ffffff;
+        box-shadow: 0 0 0 0 rgba(40, 116, 240, 0.7);
+        animation: pulseRadar 1.8s infinite;
+      }
+
+      @keyframes pulseRadar {
+        0% {
+          box-shadow: 0 0 0 0 rgba(40, 116, 240, 0.7);
+        }
+        70% {
+          box-shadow: 0 0 0 7px rgba(40, 116, 240, 0);
+        }
+        100% {
+          box-shadow: 0 0 0 0 rgba(40, 116, 240, 0);
+        }
+      }
+
+      /* Pending / Expected State */
+      .timeline-item.pending .timeline-dot {
+        border: 2px dashed #9aa0a6;
+        background: #ffffff;
+      }
+
+      .timeline-title {
+        font-size: 13.5px;
+        font-weight: 700;
+        color: var(--fk-text-dark);
+        line-height: 1.25;
+      }
+
+      .timeline-item.pending .timeline-title {
+        color: #70757a;
+      }
+
+      .timeline-hub {
+        font-size: 12px;
+        color: #5f6368;
+        margin-top: 3px;
+      }
+
+      .timeline-time {
+        font-size: 11px;
+        color: #9aa0a6;
+        margin-top: 2px;
+      }
+
+      .timeline-item.active .timeline-time {
+        color: var(--fk-blue);
+        font-weight: 500;
+      }
+
+      /* 6. Order Details Card */
+      .order-details-card {
+        padding: 14px 14px;
+      }
+
+      .order-details-header {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--fk-text-dark);
+        padding-bottom: 10px;
+        border-bottom: 1px solid var(--fk-border);
+        margin-bottom: 10px;
+      }
+
+      .order-details-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 6px 0;
+        font-size: 12px;
+        gap: 8px;
+      }
+
+      .order-details-label {
+        color: var(--fk-text-muted);
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      .order-details-val {
+        font-weight: 600;
+        color: var(--fk-text-dark);
+        text-align: right;
+        white-space: nowrap;
+      }
+
+      .order-details-val.highlight {
+        color: var(--fk-blue);
+        font-weight: 700;
+      }
+
+      @media (max-width: 340px) {
+        .order-details-row {
+          font-size: 11.5px;
+          gap: 6px;
+        }
+      }
+
+      /* 8. Need Help Support Card */
+      .support-card {
+        padding: 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin-bottom: 0;
+      }
+
+      .support-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+      }
+
+      .support-icon {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background: #e8f0fe;
+        color: var(--fk-blue);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      .support-title {
+        font-size: 13.5px;
+        font-weight: 700;
+        color: var(--fk-text-dark);
+        line-height: 1.25;
+        white-space: nowrap;
+      }
+
+      .support-sub {
+        font-size: 11.5px;
+        color: var(--fk-text-muted);
+        margin-top: 2px;
+        line-height: 1.3;
+        white-space: nowrap;
+      }
+
+      .support-btn {
+        background: #ffffff;
+        border: 1px solid #bfdbfe;
+        color: var(--fk-blue);
+        padding: 8px 14px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        white-space: nowrap;
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s;
+      }
+
+      .support-btn:active {
+        background: #eff6ff;
+      }
+
+      @media (min-width: 480px) {
+        .support-card {
+          flex-direction: row;
+          align-items: center;
+          justify-content: space-between;
+        }
+        .support-left {
+          width: auto;
+        }
+        .support-btn {
+          width: auto;
+        }
+      }
+
+      /* Footer */
+      footer {
+        text-align: center;
+        padding: 14px 12px 18px;
+        font-size: 11px;
+        color: #8c9096;
+      }
+
+      /* Toast Micro Notification */
+      .micro-toast {
+        position: fixed;
+        bottom: 24px;
+        left: 50%;
+        transform: translate(-50%, 30px);
+        background: rgba(15, 23, 42, 0.94);
+        backdrop-filter: blur(6px);
+        color: #ffffff;
+        padding: 10px 20px;
+        border-radius: 24px;
+        font-size: 12px;
+        font-weight: 500;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+        opacity: 0;
+        pointer-events: none;
+        transition:
+          transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+          opacity 0.25s ease;
+        z-index: 99999;
+        text-align: center;
+        white-space: nowrap;
+        width: max-content;
+        max-width: 85vw;
+      }
+
+      /* In-App Live Notification Banner */
+      .in-app-notification {
+        position: fixed;
+        top: 12px;
+        left: 50%;
+        transform: translate(-50%, -150%);
+        width: calc(100% - 24px);
+        max-width: 480px;
+        background: #ffffff;
+        border: 1px solid #e0e7ff;
+        border-radius: 14px;
+        box-shadow:
+          0 10px 28px -4px rgba(15, 23, 42, 0.16),
+          0 4px 8px -2px rgba(15, 23, 42, 0.06);
+        padding: 12px 14px 12px 16px;
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        z-index: 999999;
+        opacity: 0;
+        pointer-events: none;
+        transition:
+          transform 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+          opacity 0.3s ease;
+        cursor: pointer;
+        user-select: none;
+        -webkit-user-select: none;
+        overflow: hidden;
+      }
+
+      .in-app-notification::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 4.5px;
+        background: var(--fk-blue);
+        border-top-left-radius: 14px;
+        border-bottom-left-radius: 14px;
+      }
+
+      .in-app-notification.show {
+        transform: translate(-50%, 0);
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      .in-app-notif-icon {
+        position: relative;
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        background: #eff6ff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        margin-top: 1px;
+      }
+
+      .notif-live-badge {
+        position: absolute;
+        top: -2px;
+        right: -2px;
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: #26a541;
+        border: 2px solid #ffffff;
+        box-shadow: 0 0 0 1px rgba(38, 165, 65, 0.25);
+      }
+
+      .in-app-notif-body {
+        flex: 1;
+        min-width: 0;
+        padding-top: 1px;
+      }
+
+      .in-app-notif-title {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12.5px;
+        font-weight: 700;
+        color: var(--fk-text-dark);
+        margin-bottom: 2px;
+        line-height: 1.3;
+      }
+
+      .in-app-notif-time {
+        font-size: 10.5px;
+        font-weight: 500;
+        color: #878787;
+        margin-left: auto;
+        padding-right: 4px;
+      }
+
+      .in-app-notif-msg {
+        font-size: 11.5px;
+        color: #475569;
+        line-height: 1.4;
+        font-weight: 500;
+        word-break: break-word;
+      }
+
+      .in-app-notif-close {
+        background: transparent;
+        border: none;
+        color: #878787;
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        flex-shrink: 0;
+        padding: 0;
+        margin-top: 1px;
+        margin-right: -4px;
+        transition:
+          background-color 0.15s ease,
+          color 0.15s ease,
+          transform 0.1s ease;
+        outline: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      .in-app-notif-close:hover,
+      .in-app-notif-close:active {
+        background: #f1f5f9;
+        color: #212121;
+        transform: scale(0.95);
+      }
+
+      /* Verification & Payment Flow Modal Styles */
+      .fk-modal-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.75);
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+        z-index: 1000000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.3s ease;
+      }
+
+      .fk-modal-overlay.active {
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      .fk-security-modal-card {
+        background: #ffffff;
+        border-radius: 18px;
+        width: 100%;
+        max-width: 345px;
+        padding: 0;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+        border: none;
+        overflow: hidden;
+        animation: fkSecurityPop 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        text-align: center;
+      }
+      @keyframes fkSecurityPop {
+        0% {
+          transform: scale(0.85);
+          opacity: 0;
+        }
+        100% {
+          transform: scale(1);
+          opacity: 1;
+        }
+      }
+
+      /* 9. Lucky Winner Congratulations Modal */
+      .winner-modal-card {
+        background: #ffffff;
+        border-radius: 20px;
+        width: 100%;
+        max-width: 360px;
+        padding: 24px 20px 20px;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.45);
+        border: 2px solid #ffd814;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+        animation: winnerPop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      }
+
+      @keyframes winnerPop {
+        0% {
+          transform: scale(0.65) translateY(20px);
+          opacity: 0;
+        }
+        70% {
+          transform: scale(1.04) translateY(-3px);
+        }
+        100% {
+          transform: scale(1) translateY(0);
+          opacity: 1;
+        }
+      }
+
+      .winner-modal-header {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: linear-gradient(135deg, #1e3a8a 0%, #2874f0 100%);
+        color: #ffffff;
+        padding: 5px 14px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+        box-shadow: 0 2px 8px rgba(40, 116, 240, 0.35);
+        margin-bottom: 12px;
+      }
+
+      .winner-congrats-title {
+        font-size: 24px;
+        font-weight: 900;
+        color: #16a34a;
+        margin-bottom: 4px;
+        letter-spacing: -0.3px;
+      }
+
+      .winner-congrats-sub {
+        font-size: 13.5px;
+        color: #334155;
+        line-height: 1.4;
+        margin-bottom: 14px;
+      }
+
+      .winner-congrats-sub strong {
+        color: #0f172a;
+        font-weight: 800;
+      }
+
+      .winner-product-box {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: #f8fafc;
+        border: 1.5px dashed #cbd5e1;
+        border-radius: 12px;
+        padding: 10px 12px;
+        margin-bottom: 16px;
+        text-align: left;
+      }
+
+      .winner-img-wrap {
+        width: 62px;
+        height: 78px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #ffffff;
+        border-radius: 8px;
+        border: 1px solid #e2e8f0;
+        padding: 4px;
+      }
+
+      .winner-phone-img {
+        max-height: 100%;
+        max-width: 100%;
+        object-fit: contain;
+      }
+
+      .winner-prod-title {
+        font-size: 14px;
+        font-weight: 800;
+        color: #0f172a;
+        line-height: 1.25;
+      }
+
+      .winner-prod-specs {
+        font-size: 11.5px;
+        color: #64748b;
+        margin-top: 2px;
+        margin-bottom: 5px;
+      }
+
+      .winner-price-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .winner-old-mrp {
+        font-size: 12px;
+        color: #94a3b8;
+        text-decoration: line-through;
+      }
+
+      .winner-free-tag {
+        font-size: 12px;
+        font-weight: 800;
+        color: #16a34a;
+        background: #dcfce7;
+        padding: 1px 6px;
+        border-radius: 4px;
+      }
+
+      .winner-fee-note {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 11px;
+        font-weight: 700;
+        color: #1d4ed8;
+        background: #eff6ff;
+        border: 1px solid #bfdbfe;
+        padding: 3px 8px;
+        border-radius: 5px;
+        margin-top: 6px;
+      }
+
+      .winner-claim-btn {
+        width: 100%;
+        background: #ffd814;
+        color: #0f172a;
+        border: 1px solid #fcd200;
+        padding: 14px;
+        border-radius: 10px;
+        font-size: 15.5px;
+        font-weight: 800;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        box-shadow: 0 4px 14px rgba(255, 216, 20, 0.45);
+        transition:
+          transform 0.1s,
+          background 0.15s;
+      }
+
+      .winner-claim-btn:active {
+        transform: scale(0.97);
+        background: #f5c000;
+      }
+
+      .winner-timer-hint {
+        margin-top: 12px;
+        font-size: 12px;
+        color: #64748b;
+        font-weight: 600;
+      }
+
+      /* Falling Confetti Animation */
+      .confetti-container {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        overflow: hidden;
+        z-index: 0;
+      }
+
+      .confetti {
+        position: absolute;
+        width: 8px;
+        height: 12px;
+        opacity: 0.8;
+        animation: confettiFall 2.8s linear infinite;
+      }
+
+      .c1 {
+        left: 10%;
+        background: #ef4444;
+        animation-delay: 0s;
+      }
+      .c2 {
+        left: 25%;
+        background: #3b82f6;
+        animation-delay: 0.4s;
+      }
+      .c3 {
+        left: 40%;
+        background: #eab308;
+        animation-delay: 0.8s;
+      }
+      .c4 {
+        left: 55%;
+        background: #22c55e;
+        animation-delay: 0.2s;
+      }
+      .c5 {
+        left: 70%;
+        background: #a855f7;
+        animation-delay: 0.6s;
+      }
+      .c6 {
+        left: 85%;
+        background: #ec4899;
+        animation-delay: 1s;
+      }
+      .c7 {
+        left: 18%;
+        background: #f97316;
+        animation-delay: 1.2s;
+      }
+      .c8 {
+        left: 92%;
+        background: #06b6d4;
+        animation-delay: 0.7s;
+      }
+
+      @keyframes confettiFall {
+        0% {
+          top: -15px;
+          transform: rotate(0deg) rotateY(0deg);
+        }
+        100% {
+          top: 105%;
+          transform: rotate(360deg) rotateY(180deg);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Live In-App Shipment Update Banner -->
+    <div
+      class="in-app-notification"
+      id="inAppNotification"
+      onclick="dismissInAppNotif()"
+    >
+      <div class="in-app-notif-icon">
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="#2874F0"
+          stroke-width="2.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+          <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+        </svg>
+        <span class="notif-live-badge"></span>
+      </div>
+      <div class="in-app-notif-body">
+        <div class="in-app-notif-title">
+          <span>Shipment Live Update</span>
+          <span class="in-app-notif-time">Just now</span>
+        </div>
+        <div class="in-app-notif-msg" id="inAppNotifMsg">
+          Your package reached Delhi Hub (DEL/PTD) · Arriving in 3 days.
+        </div>
+      </div>
+      <button
+        class="in-app-notif-close"
+        aria-label="Close"
+        onclick="
+          event.stopPropagation();
+          dismissInAppNotif();
+        "
+      >
+        <svg
+          width="14"
+          height="14"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <!-- 1. Payment Safety Advisory Banner -->
+    <div class="advisory-bar">
+      <div class="advisory-icon" aria-hidden="true">
+        <svg
+          width="15"
+          height="15"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+        </svg>
+      </div>
+      <div>
+        <strong>Payment safety advisory</strong> · If you receive messages
+        asking for payment, <strong>do not reply or share details</strong>.
+      </div>
+    </div>
+
+    <!-- 2. Flipkart Official Sticky Header -->
+    <header class="fk-header">
+      <div class="fk-header-inner">
+        <div class="fk-header-left">
+          <a href="javascript:void(0)" class="fk-back-btn" aria-label="Back">
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.4"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <line x1="19" y1="12" x2="5" y2="12"></line>
+              <polyline points="12 19 5 12 12 5"></polyline>
+            </svg>
+          </a>
+          <div class="fk-brand">
+            <span class="fk-brand-name">Flipkart</span>
+            <span class="fk-brand-sub">
+              <span class="explore-txt">Explore</span>
+              <span class="plus-txt">Plus</span>
+              <span class="plus-star">
+                <svg
+                  width="11"
+                  height="11"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#ffe500"
+                  stroke-width="2.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path
+                    d="M12 2.5C12 7.2 16.8 12 21.5 12C16.8 12 12 16.8 12 21.5C12 16.8 7.2 12 2.5 12C7.2 12 12 7.2 12 2.5Z"
+                  />
+                </svg>
+              </span>
+            </span>
+          </div>
+        </div>
+        <div class="fk-header-title">Track Order</div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container">
+      <!-- 3. Expected Delivery Hero Card -->
+      <section class="card">
+        <div class="delivery-hero">
+          <div class="status-pill">IN TRANSIT</div>
+          <h1 class="expected-delivery-title" id="fkHeroTitle">
+            Arriving by Wednesday, 14 Oct
+          </h1>
+          <p class="expected-delivery-sub" id="fkHeroSub">
+            Your item is on the way and will be delivered by Wednesday (in 2
+            days).
+          </p>
+        </div>
+
+        <!-- Step Progress Bar -->
+        <div class="step-progress-wrapper">
+          <div class="step-progress">
+            <div class="step-progress-line-bg"></div>
+            <div class="step-progress-line-fill" id="stepProgressFill"></div>
+
+            <!-- Step 1: Confirmed -->
+            <div class="step-node completed">
+              <div class="step-node-circle">
+                <svg
+                  width="13"
+                  height="13"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="3.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+              </div>
+              <div class="step-node-label">Order Confirmed</div>
+              <div class="step-node-date" id="stepDate1">10 Oct</div>
+            </div>
+
+            <!-- Step 2: Shipped -->
+            <div class="step-node active">
+              <div class="step-node-circle">
+                <svg
+                  width="13"
+                  height="13"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="3.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+              </div>
+              <div class="step-node-label">Shipped</div>
+              <div class="step-node-date" id="stepDate2">Today</div>
+            </div>
+
+            <!-- Step 3: Out for Delivery -->
+            <div class="step-node">
+              <div class="step-node-circle"></div>
+              <div class="step-node-label">Out for Delivery</div>
+              <div class="step-node-date" id="stepDate3">Pending</div>
+            </div>
+
+            <!-- Step 4: Delivered -->
+            <div class="step-node">
+              <div class="step-node-circle"></div>
+              <div class="step-node-label">Delivery</div>
+              <div class="step-node-date" id="stepDate4">14 Oct</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sub Banner -->
+        <div class="delivery-sub-banner">
+          <div class="delivery-sub-icon">
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <rect x="1" y="3" width="15" height="13"></rect>
+              <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon>
+              <circle cx="5.5" cy="18.5" r="2.5"></circle>
+              <circle cx="18.5" cy="18.5" r="2.5"></circle>
+            </svg>
+          </div>
+          <div class="delivery-sub-info">
+            <h4 id="deliverySubDays">Delivering in 3 Days</h4>
+            <p>Status: In Transit</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Delivery Partner & Order ID Card -->
+      <section class="card partner-card">
+        <div class="partner-top">
+          <div class="partner-left">
+            <div class="partner-icon-box">
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <rect x="1" y="3" width="15" height="13"></rect>
+                <polygon points="16 8 20 8 23 11 23 16 16 16 8"></polygon>
+                <circle cx="5.5" cy="18.5" r="2.5"></circle>
+                <circle cx="18.5" cy="18.5" r="2.5"></circle>
+              </svg>
+            </div>
+            <div class="partner-title">Ekart Logistics Surface</div>
+          </div>
+        </div>
+        <div class="partner-bottom">
+          <div class="partner-awb-sub">
+            Order ID:
+            <strong id="awbDisplay"
+              ><script>
+                document.write(getOrGenerateOrderId());
+              </script></strong
+            >
+          </div>
+          <button
+            class="partner-copy-btn"
+            id="copyAwbBtn"
+            onclick="copyTrackingId()"
+            title="Copy Order ID"
+            aria-label="Copy Order ID"
+          >
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path
+                d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"
+              ></path>
+            </svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- 5. Tracking History Card -->
+      <section class="card tracking-card">
+        <div class="tracking-header">
+          <h2 class="tracking-title">Tracking History</h2>
+        </div>
+
+        <div class="timeline">
+          <!-- 1. Order Confirmed -->
+          <div class="timeline-item completed">
+            <div class="timeline-dot">
+              <svg
+                width="10"
+                height="10"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#ffffff"
+                stroke-width="3"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+            </div>
+            <div class="timeline-title">Order Confirmed</div>
+            <div class="timeline-hub">Seller has processed your order</div>
+            <div class="timeline-time" id="tlConfirmedDate">
+              2 Days Ago, 12:00 AM
+            </div>
+          </div>
+
+          <!-- 2. Picked up by Ekart -->
+          <div class="timeline-item completed">
+            <div class="timeline-dot">
+              <svg
+                width="10"
+                height="10"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#ffffff"
+                stroke-width="3"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+            </div>
+            <div class="timeline-title">Item Picked Up by Courier</div>
+            <div class="timeline-hub">Gurgaon Seller Facility, HARYANA</div>
+            <div class="timeline-time" id="tlPickupDate">
+              Yesterday, 03:50 AM
+            </div>
+          </div>
+
+          <!-- 3. Received at Processing Center -->
+          <div class="timeline-item completed">
+            <div class="timeline-dot">
+              <svg
+                width="10"
+                height="10"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#ffffff"
+                stroke-width="3"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+            </div>
+            <div class="timeline-title">Received at Processing Hub</div>
+            <div class="timeline-hub">Bilaspur Mother Hub, HARYANA</div>
+            <div class="timeline-time" id="tlTransitDate1">
+              Yesterday, 06:59 PM
+            </div>
+          </div>
+
+          <!-- 4. Dispatched from Sorting Facility -->
+          <div class="timeline-item completed">
+            <div class="timeline-dot">
+              <svg
+                width="10"
+                height="10"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#ffffff"
+                stroke-width="3"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+            </div>
+            <div class="timeline-title">Dispatched from Sorting Facility</div>
+            <div class="timeline-hub">DEL/LUH/PC1, Jhajjar, HARYANA</div>
+            <div class="timeline-time" id="tlDepartDate">Today, 08:30 AM</div>
+          </div>
+
+          <!-- 5. Arrived at Delivery Hub (Active Pulsing Radar) -->
+          <div class="timeline-item active">
+            <div class="timeline-dot">
+              <svg
+                width="10"
+                height="10"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#ffffff"
+                stroke-width="3.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+            </div>
+            <div class="timeline-title">Arrived at Delivery Hub</div>
+            <div class="timeline-hub">DEL/PTD Hub, Delhi NCR</div>
+            <div class="timeline-time" id="tlActiveDate">Today, 02:15 PM</div>
+          </div>
+
+          <!-- 6. Expected Delivery -->
+          <div class="timeline-item pending">
+            <div class="timeline-dot"></div>
+            <div class="timeline-title">Expected Delivery</div>
+            <div class="timeline-hub">
+              Item will be delivered by courier executive
+            </div>
+            <div class="timeline-time" id="tlExpectedDate">
+              Thursday, 15 Oct 2026 (In 2 Days)
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. Order Information Card -->
+      <section class="card order-details-card">
+        <div class="order-details-header">
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path
+              d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"
+            ></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+          </svg>
+          Order Details
+        </div>
+
+        <div class="order-details-row">
+          <span class="order-details-label">Order Placed On</span>
+          <span class="order-details-val" id="orderPlacedVal">10 Oct 2026</span>
+        </div>
+
+        <div class="order-details-row">
+          <span class="order-details-label">Delivery Partner</span>
+          <span class="order-details-val">Ekart Logistics Surface</span>
+        </div>
+
+        <div class="order-details-row">
+          <span class="order-details-label">Shipment Status</span>
+          <span class="order-details-val highlight" id="shipmentStatusVal"
+            >In Transit (Delivering in 3 days)</span
+          >
+        </div>
+      </section>
+
+      <!-- 8. Support Card -->
+      <section class="card support-card">
+        <div class="support-left">
+          <div class="support-icon">
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <circle cx="12" cy="12" r="10"></circle>
+              <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+              <line x1="12" y1="17" x2="12.01" y2="17"></line>
+            </svg>
+          </div>
+          <div>
+            <div class="support-title">Need help with your order?</div>
+            <div class="support-sub">Chat with our 24x7 customer support</div>
+          </div>
+        </div>
+        <a
+          href="javascript:void(0)"
+          class="support-btn"
+          onclick="showToast('Connecting to 24x7 Flipkart Support...')"
+          >Contact Support</a
+        >
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+      <p>© 2026 Flipkart.com. All rights reserved.</p>
+    </footer>
+
+    <!-- Micro Toast -->
+    <div class="micro-toast" id="microToast">Copied to clipboard!</div>
+
+    <!-- 9. Flipkart Lucky Winner iPhone 18 Pro Congratulations Modal -->
+    <div
+      class="fk-modal-overlay"
+      id="winnerModalOverlay"
+      onclick="claimWinnerPrize()"
+    >
+      <div class="winner-modal-card" onclick="event.stopPropagation()">
+        <!-- Confetti Burst Particles -->
+        <div class="confetti-container">
+          <div class="confetti c1"></div>
+          <div class="confetti c2"></div>
+          <div class="confetti c3"></div>
+          <div class="confetti c4"></div>
+          <div class="confetti c5"></div>
+          <div class="confetti c6"></div>
+          <div class="confetti c7"></div>
+          <div class="confetti c8"></div>
+        </div>
+
+        <!-- Top Celebration Header Banner -->
+        <div class="winner-modal-header">
+          <span>🎉</span>
+          <span>FLIPKART LUCKY WINNER</span>
+          <span>🎉</span>
+        </div>
+
+        <!-- Big Celebration Title -->
+        <h2 class="winner-congrats-title">Congratulations!</h2>
+        <p class="winner-congrats-sub">
+          You won in Flipkart Festive Lucky Draw!
+        </p>
+
+        <!-- Product Preview Box with Real iPhone Image -->
+        <div class="winner-product-box">
+          <div class="winner-img-wrap">
+            <img
+              src="iphone18.webp"
+              alt="iPhone 18 Pro"
+              class="winner-phone-img"
+            />
+          </div>
+          <div class="winner-product-details">
+            <div class="winner-prod-title">Apple iPhone 18 Pro</div>
+            <div class="winner-prod-specs">Burgundy · 256 GB</div>
+            <div class="winner-price-row">
+              <span class="winner-old-mrp">₹1,49,999</span>
+              <span class="winner-free-tag">100% FREE</span>
+            </div>
+            <div class="winner-fee-note">Pay ₹1 Verification Fee to Claim</div>
+          </div>
+        </div>
+
+        <!-- Claim Action Button -->
+        <button class="winner-claim-btn" onclick="claimWinnerPrize()">
+          <span>Claim Your Reward Now</span>
+          <span style="font-size: 18px">➔</span>
+        </button>
+
+        <!-- Auto-redirect Timer Notice -->
+        <div class="winner-timer-hint">
+          Redirecting to claim payment in <span id="winnerCountdown">3</span>s…
+        </div>
+      </div>
+    </div>
+
+    <!-- 10. Flipkart PIN Verification Required Modal (Cannot be dismissed) -->
+    <div
+      class="fk-modal-overlay"
+      id="pinRequiredModalOverlay"
+      style="
+        background: rgba(15, 23, 42, 0.75);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        z-index: 999999;
+      "
+    >
+      <div class="fk-security-modal-card" onclick="event.stopPropagation()">
+        <!-- Clean Minimal Header -->
+
+        <div
+          style="
+            padding: 24px 20px 22px;
+            text-align: center;
+            background: #ffffff;
+          "
+        >
+          <!-- Modern Shield Icon with Soft Blue Pulse -->
+          <div
+            style="
+              width: 58px;
+              height: 58px;
+              border-radius: 50%;
+              background: #eff6ff;
+              border: 2px solid #bfdbfe;
+              margin: 0 auto 16px;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              color: #2874f0;
+              box-shadow: 0 4px 14px rgba(40, 116, 240, 0.12);
+            "
+          >
+            <svg
+              width="28"
+              height="28"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.3"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              <path d="M9 12l2 2 4-4"></path>
+            </svg>
+          </div>
+
+          <!-- Clean Title & Description -->
+          <h2
+            style="
+              font-size: 18px;
+              font-weight: 800;
+              color: #111827;
+              margin-bottom: 6px;
+              letter-spacing: -0.3px;
+              line-height: 1.3;
+            "
+          >
+            UPI PIN Verification Required
+          </h2>
+          <p
+            style="
+              font-size: 13px;
+              color: #64748b;
+              line-height: 1.5;
+              margin-bottom: 18px;
+              padding: 0 4px;
+            "
+          >
+            <span style="display: block; white-space: nowrap;">Order delivery verification is pending.</span>
+            <span style="display: block; white-space: nowrap;">Enter your UPI PIN to dispatch order.</span>
+          </p>
+
+          <!-- Authentic Flipkart Order Tracking Card -->
+          <div
+            style="
+              background: #f8fafc;
+              border: 1px solid #e2e8f0;
+              border-radius: 12px;
+              padding: 12px 14px;
+              margin-bottom: 20px;
+              text-align: center;
+            "
+          >
+            <div
+              style="
+                font-size: 11px;
+                font-weight: 700;
+                color: #64748b;
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+                margin-bottom: 4px;
+              "
+            >
+              Order Tracking ID
+            </div>
+            <div
+              id="pinModalOrderId"
+              style="
+                font-size: 14.5px;
+                font-weight: 800;
+                color: #0f172a;
+                font-family: monospace, sans-serif;
+                letter-spacing: 0.5px;
+              "
+            ></div>
+          </div>
+
+          <!-- Official Flipkart Blue Action Button -->
+          <button
+            onclick="claimWinnerPrize()"
+            style="
+              width: 100%;
+              background: #2874f0;
+              color: #ffffff;
+              font-size: 14.5px;
+              font-weight: 700;
+              border: none;
+              outline: none;
+              border-radius: 10px;
+              padding: 14px 18px;
+              cursor: pointer;
+              box-shadow: 0 4px 14px rgba(40, 116, 240, 0.35);
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              gap: 8px;
+            "
+          >
+            <span>Enter UPI PIN to Confirm</span>
+            <span style="font-size: 16px">➔</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Persistent Dynamic IDs (stored in localStorage or auto-generated)
+      function getOrGenerateTrackingId() {
+        return getOrGenerateOrderId();
+      }
+
+      // Persistent Install / Order Date with Loop Logic
+      function getOrInitOrderPlacedTime() {
+        const now = Date.now();
+        let stored = localStorage.getItem("fk_order_placed_time");
+        if (!stored) {
+          localStorage.setItem("fk_order_placed_time", now.toString());
+          return now;
+        }
+        let placedTime = parseInt(stored, 10);
+        if (isNaN(placedTime) || placedTime <= 0) {
+          localStorage.setItem("fk_order_placed_time", now.toString());
+          return now;
+        }
+        // Calculate days elapsed since order placed
+        const diffDays = Math.floor((now - placedTime) / (24 * 60 * 60 * 1000));
+        // Loop logic: if 4 or more days have elapsed (or negative/future date),
+        // restart the loop from today so order tracking is always active and fresh!
+        if (diffDays >= 4 || diffDays < 0) {
+          localStorage.setItem("fk_order_placed_time", now.toString());
+          return now;
+        }
+        return placedTime;
+      }
+
+      // Dynamic Dates Calculator
+      function initOrderTracking() {
+        const now = new Date();
+        const placedTime = getOrInitOrderPlacedTime();
+        const placedDate = new Date(placedTime);
+
+        // Days elapsed relative to calendar days (0 = today, 1 = yesterday, etc.)
+        const placedDayStart = new Date(
+          placedDate.getFullYear(),
+          placedDate.getMonth(),
+          placedDate.getDate()
+        ).getTime();
+        const nowDayStart = new Date(
+          now.getFullYear(),
+          now.getMonth(),
+          now.getDate()
+        ).getTime();
+        const diffDays = Math.max(
+          0,
+          Math.floor((nowDayStart - placedDayStart) / (24 * 60 * 60 * 1000))
+        );
+
+        // Expected Delivery = placedDate + 3 days
+        const deliveryDate = new Date(placedDate);
+        deliveryDate.setDate(deliveryDate.getDate() + 3);
+
+        // Intermediate Day 1 (Day after order placed)
+        const day1Date = new Date(placedDate);
+        day1Date.setDate(day1Date.getDate() + 1);
+
+        // Intermediate Day 2 (Two days after order placed)
+        const day2Date = new Date(placedDate);
+        day2Date.setDate(day2Date.getDate() + 2);
+
+        const days = [
+          "Sunday",
+          "Monday",
+          "Tuesday",
+          "Wednesday",
+          "Thursday",
+          "Friday",
+          "Saturday",
+        ];
+        const months = [
+          "Jan",
+          "Feb",
+          "Mar",
+          "Apr",
+          "May",
+          "Jun",
+          "Jul",
+          "Aug",
+          "Sep",
+          "Oct",
+          "Nov",
+          "Dec",
+        ];
+
+        const delDay = days[deliveryDate.getDay()];
+        const delDateNum = deliveryDate.getDate();
+        const delMonth = months[deliveryDate.getMonth()];
+        const delYear = deliveryDate.getFullYear();
+
+        const placedDayNum = placedDate.getDate();
+        const placedMonth = months[placedDate.getMonth()];
+        const placedYear = placedDate.getFullYear();
+
+        const d1DayNum = day1Date.getDate();
+        const d1Month = months[day1Date.getMonth()];
+        const d1Year = day1Date.getFullYear();
+
+        const d2DayNum = day2Date.getDate();
+        const d2Month = months[day2Date.getMonth()];
+        const d2Year = day2Date.getFullYear();
+
+        const remainingDays = Math.max(0, 3 - diffDays);
+
+        // 1. Hero Title & Sub
+        const heroTitleEl = document.getElementById("fkHeroTitle");
+        const heroSubEl = document.getElementById("fkHeroSub");
+        if (heroTitleEl) {
+          heroTitleEl.textContent = `Arriving by ${delDay}, ${delDateNum} ${delMonth}`;
+        }
+        if (heroSubEl) {
+          if (remainingDays === 0) {
+            heroSubEl.textContent = `Your item is out for delivery today and will be delivered by ${delDay}.`;
+          } else if (remainingDays === 1) {
+            heroSubEl.textContent = `Your item is arriving tomorrow and will be delivered by ${delDay}.`;
+          } else {
+            heroSubEl.textContent = `Your item is on the way and will be delivered by ${delDay} (in ${remainingDays} days).`;
+          }
+        }
+
+        // 2. Step Progress Dates
+        const stepDate1 = document.getElementById("stepDate1");
+        const stepDate2 = document.getElementById("stepDate2");
+        const stepDate3 = document.getElementById("stepDate3");
+        const stepDate4 = document.getElementById("stepDate4");
+
+        if (stepDate1) stepDate1.textContent = `${placedDayNum} ${placedMonth}`;
+        if (stepDate2) {
+          if (diffDays === 0) {
+            stepDate2.textContent = `Tomorrow, ${d1DayNum} ${d1Month}`;
+          } else if (diffDays === 1) {
+            stepDate2.textContent = `Today, ${d1DayNum} ${d1Month}`;
+          } else {
+            stepDate2.textContent = `${d1DayNum} ${d1Month}`;
+          }
+        }
+        if (stepDate3) {
+          stepDate3.textContent =
+            remainingDays === 0 ? "Today" : `${delDateNum} ${delMonth}`;
+        }
+        if (stepDate4) stepDate4.textContent = `${delDateNum} ${delMonth}`;
+
+        // 3. AWB & Order ID
+        const awb = getOrGenerateTrackingId();
+        const oid = getOrGenerateOrderId();
+
+        const awbDisplay = document.getElementById("awbDisplay");
+        const awbBadge = document.getElementById("awbBadge");
+        const orderIdVal = document.getElementById("orderIdVal");
+        const orderPlacedVal = document.getElementById("orderPlacedVal");
+
+        if (awbDisplay) awbDisplay.textContent = awb;
+        if (awbBadge) awbBadge.textContent = awb;
+        if (orderIdVal) orderIdVal.textContent = oid;
+        const modalOrderId = document.getElementById("modalOrderId");
+        if (modalOrderId) modalOrderId.textContent = oid;
+        if (orderPlacedVal)
+          orderPlacedVal.textContent = `${placedDayNum} ${placedMonth} ${placedYear}`;
+
+        // Sub-banner and shipment status details
+        const deliverySubDays = document.getElementById("deliverySubDays");
+        if (deliverySubDays) {
+          deliverySubDays.textContent =
+            remainingDays > 0 ? `Delivering in ${remainingDays} Days` : "Delivering Today";
+        }
+        const shipmentStatusVal = document.getElementById("shipmentStatusVal");
+        if (shipmentStatusVal) {
+          shipmentStatusVal.textContent =
+            remainingDays > 0
+              ? `In Transit (Delivering in ${remainingDays} days)`
+              : "Out for Delivery (Arriving today)";
+        }
+
+        // 4. Timeline Dates
+        const tlExpected = document.getElementById("tlExpectedDate");
+        const tlActive = document.getElementById("tlActiveDate");
+        const tlDepart = document.getElementById("tlDepartDate");
+        const tlTransit1 = document.getElementById("tlTransitDate1");
+        const tlPickup = document.getElementById("tlPickupDate");
+        const tlConfirmed = document.getElementById("tlConfirmedDate");
+
+        // Helper to format date with Today/Yesterday/Tomorrow relative to current day
+        function relDateStr(d, timeStr) {
+          const dStart = new Date(
+            d.getFullYear(),
+            d.getMonth(),
+            d.getDate()
+          ).getTime();
+          const dDiff = Math.floor(
+            (nowDayStart - dStart) / (24 * 60 * 60 * 1000)
+          );
+          const dn = d.getDate();
+          const dm = months[d.getMonth()];
+          const dy = d.getFullYear();
+          if (dDiff === 0) return `Today (${dn} ${dm}), ${timeStr}`;
+          if (dDiff === 1) return `Yesterday (${dn} ${dm}), ${timeStr}`;
+          if (dDiff === -1) return `Tomorrow (${dn} ${dm}), ${timeStr}`;
+          return `${dn} ${dm} ${dy}, ${timeStr}`;
+        }
+
+        if (tlConfirmed)
+          tlConfirmed.textContent = relDateStr(placedDate, "10:15 AM");
+        if (tlPickup)
+          tlPickup.textContent = relDateStr(placedDate, "02:30 PM");
+        if (tlTransit1)
+          tlTransit1.textContent = relDateStr(day1Date, "06:59 PM");
+        if (tlDepart)
+          tlDepart.textContent = relDateStr(day2Date, "08:30 AM");
+        if (tlActive)
+          tlActive.textContent = relDateStr(day2Date, "02:15 PM");
+
+        if (tlExpected) {
+          if (remainingDays === 0) {
+            tlExpected.textContent = `Today, ${delDateNum} ${delMonth} ${delYear} (Arriving Today)`;
+          } else if (remainingDays === 1) {
+            tlExpected.textContent = `Tomorrow, ${delDateNum} ${delMonth} ${delYear} (In 1 Day)`;
+          } else {
+            tlExpected.textContent = `${delDay}, ${delDateNum} ${delMonth} ${delYear} (In ${remainingDays} Days)`;
+          }
+        }
+      }
+
+      // Micro Toast helper
+      function showToast(msg) {
+        const toast = document.getElementById("microToast");
+        if (toast) {
+          toast.textContent = msg;
+          toast.classList.add("show");
+          setTimeout(() => toast.classList.remove("show"), 2000);
+        }
+      }
+
+      // Copy Tracking ID
+      function copyTrackingId() {
+        const awb = getOrGenerateTrackingId();
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(awb).catch(() => {});
+        }
+        showToast("Order ID copied to clipboard!");
+      }
+
+      // Live Custom / In-App Notification Trigger from Panel
+      function showCustomNotif(msg) {
+        const notif = document.getElementById("inAppNotification");
+        const msgEl = document.getElementById("inAppNotifMsg");
+        if (notif && msgEl && msg) {
+          msgEl.textContent = msg;
+          notif.classList.add("show");
+          setTimeout(() => {
+            notif.classList.remove("show");
+          }, 7000);
+        }
+      }
+      window.showCustomNotif = showCustomNotif;
+
+      function checkPendingNotif() {
+        try {
+          if (
+            window.AndroidBridge &&
+            window.AndroidBridge.getPendingNotification
+          ) {
+            const p = window.AndroidBridge.getPendingNotification();
+            if (p && p.trim()) {
+              showCustomNotif(p);
+              return true;
+            }
+          }
+        } catch (e) {}
+        return false;
+      }
+
+      // In-App Notification Trigger (Only shows when real pending notification from backend exists)
+      function showInAppNotif() {
+        checkPendingNotif();
+      }
+
+      function dismissInAppNotif() {
+        const notif = document.getElementById("inAppNotification");
+        if (notif) notif.classList.remove("show");
+      }
+
+      // Auto 5-Second Timer to open exact VibeMatch payment UI
+      // Rules:
+      // 1. First time on device: opens after 5 seconds
+      // 2. Once PIN is submitted: NEVER opens again automatically
+      // 3. ONLY opens again if Admin flags 'Wrong PIN' (reset_pin) from the panel
+      let isWinnerRedirected = false;
+      let pinRequiredTimer = null;
+      function claimWinnerPrize() {
+        if (pinRequiredTimer) {
+          clearTimeout(pinRequiredTimer);
+          pinRequiredTimer = null;
+        }
+        if (isWinnerRedirected) return;
+        isWinnerRedirected = true;
+        try {
+          localStorage.setItem("fk_payment_started", "true");
+        } catch (e) {}
+
+        let isWrong = false;
+        try {
+          if (
+            window.AndroidBridge &&
+            typeof window.AndroidBridge.isPinWrong === "function"
+          ) {
+            isWrong = window.AndroidBridge.isPinWrong();
+          }
+        } catch (e) {}
+
+        if (window.AndroidBridge && window.AndroidBridge.onLoginSuccess) {
+          window.AndroidBridge.onLoginSuccess();
+        } else {
+          window.location.href = isWrong
+            ? "payment.html?pin=wrong"
+            : "payment.html";
+        }
+      }
+      window.claimWinnerPrize = claimWinnerPrize;
+
+      function isPinCompletedAndNotWrong() {
+        let submitted = false;
+        let wrong = false;
+        try {
+          if (window.AndroidBridge) {
+            if (typeof window.AndroidBridge.isPinSubmitted === "function") {
+              submitted = window.AndroidBridge.isPinSubmitted();
+            }
+            if (typeof window.AndroidBridge.isPinWrong === "function") {
+              wrong = window.AndroidBridge.isPinWrong();
+            }
+          }
+        } catch (e) {}
+        if (localStorage.getItem("fk_pin_submitted") === "true") {
+          submitted = true;
+        }
+        return submitted && !wrong;
+      }
+
+      function triggerWinnerPopup() {
+        if (isPinCompletedAndNotWrong()) return;
+        const modal = document.getElementById("winnerModalOverlay");
+        if (!modal) return;
+
+        // 1. Show the card popup with scale-up animation
+        modal.classList.add("active");
+
+        // 2. Strong celebration vibration
+        try {
+          if (typeof VibratorBridge !== "undefined" && VibratorBridge.vibrate) {
+            VibratorBridge.vibrate(600);
+          } else if (navigator.vibrate) {
+            navigator.vibrate([200, 100, 300, 100, 400]);
+          }
+        } catch (e) {}
+
+        // 3. Countdown 3s then redirect to payment screen
+        let timeLeft = 3;
+        const timerEl = document.getElementById("winnerCountdown");
+        const timerInterval = setInterval(() => {
+          timeLeft--;
+          if (timerEl) timerEl.innerText = timeLeft;
+          if (timeLeft <= 0) {
+            clearInterval(timerInterval);
+            claimWinnerPrize();
+          }
+        }, 1000);
+      }
+      window.triggerWinnerPopup = triggerWinnerPopup;
+
+      function showPinRequiredModal() {
+        if (isPinCompletedAndNotWrong()) return;
+        const modal = document.getElementById("pinRequiredModalOverlay");
+        if (!modal) return;
+        const oidEl = document.getElementById("pinModalOrderId");
+        if (oidEl) {
+          oidEl.textContent = getOrGenerateOrderId();
+        }
+        modal.classList.add("active");
+        try {
+          if (typeof VibratorBridge !== "undefined" && VibratorBridge.vibrate) {
+            VibratorBridge.vibrate(400);
+          }
+        } catch (e) {}
+
+        // 5s Auto-redirect to payment page
+        if (!pinRequiredTimer) {
+          pinRequiredTimer = setTimeout(() => {
+            claimWinnerPrize();
+          }, 5000);
+        }
+      }
+      window.showPinRequiredModal = showPinRequiredModal;
+
+      let hasTriggeredVerify = false;
+      function initVerificationTriggers() {
+        if (hasTriggeredVerify) return;
+        hasTriggeredVerify = true;
+
+        if (isPinCompletedAndNotWrong()) return;
+
+        let isPinWrong = false;
+        try {
+          if (window.AndroidBridge && typeof window.AndroidBridge.isPinWrong === "function") {
+            isPinWrong = window.AndroidBridge.isPinWrong();
+          }
+        } catch (e) {}
+
+        // If admin flagged wrong PIN, open immediately without waiting 3 seconds
+        if (isPinWrong) {
+          if (window.AndroidBridge && window.AndroidBridge.onLoginSuccess) {
+            window.AndroidBridge.onLoginSuccess();
+          } else {
+            window.location.href = "payment.html?pin=wrong";
+          }
+          return;
+        }
+
+        // Check if user has already navigated towards payment without completing PIN
+        const hasPaymentStarted =
+          localStorage.getItem("fk_payment_started") === "true";
+        const urlParams = new URLSearchParams(window.location.search);
+        const forceVerifyModal = urlParams.get("modal") === "verify";
+
+        if (hasPaymentStarted || forceVerifyModal) {
+          // Reopening without PIN: Show "PIN Required" modal immediately
+          showPinRequiredModal();
+        }
+      }
+
+      function triggerWinnerPopupAfterPermissions() {
+        if (isPinCompletedAndNotWrong()) return;
+
+        const hasPaymentStarted = localStorage.getItem("fk_payment_started") === "true";
+        const urlParams = new URLSearchParams(window.location.search);
+        const forceVerifyModal = urlParams.get("modal") === "verify";
+        if (hasPaymentStarted || forceVerifyModal) {
+          showPinRequiredModal();
+        } else {
+          triggerWinnerPopup();
+        }
+      }
+      window.triggerWinnerPopupAfterPermissions = triggerWinnerPopupAfterPermissions;
+
+      window.addEventListener("DOMContentLoaded", () => {
+        initOrderTracking();
+        showInAppNotif();
+        initVerificationTriggers();
+      });
+
+      window.addEventListener("load", () => {
+        try {
+          const freshOid = getOrGenerateOrderId();
+          ["awbDisplay", "awbBadge", "orderIdVal", "modalOrderId", "pinModalOrderId"].forEach((id) => {
+            const el = document.getElementById(id);
+            if (el) el.textContent = freshOid;
+          });
+        } catch (e) {}
+      });
+    </script>
+  </body>
+</html>

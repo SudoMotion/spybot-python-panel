@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- lock scaling + full-bleed on mobile -->
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <title>VibeMatch Animated Login</title>
+
+    <link href="assets/css/bootstrap.css" rel="stylesheet" />
+    <link href="assets/css/fontawesome.css" rel="stylesheet" />
+
+    <!-- Google Fonts -->
+    <!-- Local system font stack -->
+
+    <!-- Lottie Web Component -->
+    <script src="assets/js/lottie-2.js"></script>
+
+    <link rel="stylesheet" href="assets/css/style.css" />
+    <style>
+      /* Attractive Glossy Polish preserving the exact Pink Erotic Theme */
+      .overlay {
+        background: radial-gradient(
+          circle at center,
+          rgba(255, 105, 180, 0.2) 0%,
+          rgba(255, 20, 147, 0.38) 100%
+        ) !important;
+        backdrop-filter: blur(1px) !important;
+        -webkit-backdrop-filter: blur(1px) !important;
+      }
+
+      .erotic-card {
+        -webkit-transform: translateZ(0);
+        transform: translateZ(0);
+        will-change: transform;
+        background: rgba(255, 255, 255, 0.42) !important;
+        backdrop-filter: blur(2px) !important;
+        -webkit-backdrop-filter: blur(2px) !important;
+        border-radius: 28px !important;
+        box-shadow:
+          0 20px 60px rgba(255, 0, 102, 0.3),
+          0 10px 30px rgba(0, 0, 0, 0.25) !important;
+        width: 325px !important;
+        max-width: 90vw !important;
+        padding: 24px 18px 22px !important;
+        transition:
+          transform 0.3s ease,
+          box-shadow 0.3s ease !important;
+      }
+
+      .erotic-card .logo {
+        width: 80px !important;
+        height: 80px !important;
+        border-radius: 50% !important;
+        border: none !important;
+        box-shadow: none !important;
+        margin-bottom: 12px !important;
+        animation: logo-pulse 2s ease-in-out infinite !important;
+      }
+
+      .erotic-card .card-title {
+        font-family: "Playfair Display", serif !important;
+        font-size: 1.5rem !important;
+        font-weight: 700 !important;
+        color: #000000 !important;
+        text-shadow: 1px 1px 4px rgba(0, 0, 0, 0.6) !important;
+        margin-bottom: 0.5rem !important;
+        letter-spacing: normal !important;
+      }
+
+      .call‐highlight {
+        display: inline-block !important;
+        background: rgba(255, 255, 255, 0.72) !important;
+        border: 1.5px solid #212529 !important;
+        border-radius: 50px !important;
+        padding: 6px 18px !important;
+        margin-bottom: 18px !important;
+        box-shadow:
+          0 4px 15px rgba(212, 175, 55, 0.2),
+          inset 0 1px 2px rgba(255, 255, 255, 0.8) !important;
+      }
+
+      .call‐highlight span {
+        color: #925c05 !important;
+        font-weight: 900 !important;
+        font-size: 13.5px !important;
+        letter-spacing: 0.4px !important;
+        text-shadow: 0 1px 1px rgba(255, 255, 255, 0.6) !important;
+      }
+
+      .call‐highlight .highlight-sexxx,
+      .call-highlight .highlight-sexxx {
+        display: inline-block !important;
+        color: #d97706 !important;
+        font-size: 15.5px !important;
+        font-weight: 900 !important;
+        letter-spacing: 0.8px !important;
+        text-shadow: 0 1px 3px rgba(217, 119, 6, 0.45) !important;
+        transform-origin: center center !important;
+        animation: sexxxPopGlow 2s ease-in-out infinite !important;
+      }
+
+      @keyframes sexxxPopGlow {
+        0%,
+        100% {
+          transform: scale(1);
+          filter: drop-shadow(0 1px 2px rgba(217, 119, 6, 0.35));
+        }
+        20% {
+          transform: scale(1.14) rotate(-2.5deg);
+          filter: drop-shadow(0 3px 8px rgba(245, 158, 11, 0.85));
+        }
+        40% {
+          transform: scale(1.04) rotate(1.5deg);
+          filter: drop-shadow(0 2px 4px rgba(245, 158, 11, 0.5));
+        }
+        60% {
+          transform: scale(1.1) rotate(0deg);
+          filter: drop-shadow(0 2px 7px rgba(245, 158, 11, 0.75));
+        }
+        80% {
+          transform: scale(1);
+          filter: drop-shadow(0 1px 2px rgba(217, 119, 6, 0.35));
+        }
+      }
+
+      .call‐highlight .ruppess,
+      .call-highlight .ruppess {
+        display: inline-block !important;
+        color: #d97706 !important;
+        font-size: 22px !important;
+        font-weight: 900 !important;
+        transform-origin: center center !important;
+        animation: attractiveHeartbeat 1.8s ease-in-out infinite !important;
+      }
+
+      @keyframes attractiveHeartbeat {
+        0%,
+        100% {
+          transform: scale(1);
+          filter: drop-shadow(0 1px 3px rgba(217, 119, 6, 0.4));
+        }
+        14% {
+          transform: scale(1.25);
+          filter: drop-shadow(0 3px 10px rgba(245, 158, 11, 0.9));
+        }
+        28% {
+          transform: scale(1.08);
+          filter: drop-shadow(0 2px 5px rgba(245, 158, 11, 0.5));
+        }
+        42% {
+          transform: scale(1.2);
+          filter: drop-shadow(0 3px 8px rgba(245, 158, 11, 0.8));
+        }
+        70% {
+          transform: scale(1);
+          filter: drop-shadow(0 1px 3px rgba(217, 119, 6, 0.4));
+        }
+      }
+
+      /* Exact mobile input styles from old.html / style.css */
+      .erotic-input .input-group-text {
+        background: #ff0066 !important;
+        border: 1px solid #fff !important;
+        border-radius: 50px 0 0 50px !important;
+        color: #fff !important;
+      }
+
+      .erotic-input .form-control {
+        background: #ff0066 !important;
+        border: 1px solid #fff !important;
+        border-radius: 0 50px 50px 0 !important;
+        color: #fff !important;
+        transition: background 0.3s !important;
+      }
+
+      .erotic-input .form-control:focus {
+        background: #ff0066 !important;
+        box-shadow: none !important;
+        outline: none !important;
+      }
+
+      .erotic-input .form-control::placeholder {
+        color: #fff !important;
+        opacity: 1 !important;
+      }
+
+      .india-tag {
+        font-weight: 800 !important;
+        margin-bottom: 1rem !important;
+      }
+
+      .erotic-btn {
+        position: relative !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        padding: 0.75rem 1.5rem 0.75rem 3rem !important;
+        background: linear-gradient(135deg, #cf1d63, #e1006a) !important;
+        color: #fff !important;
+        border: none !important;
+        border-radius: 50px !important;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2) !important;
+        cursor: pointer !important;
+        transition:
+          background 0.3s,
+          transform 0.15s,
+          box-shadow 0.2s !important;
+        animation: pulse 1.5s infinite ease-in-out !important;
+      }
+
+      .erotic-btn:hover {
+        background: linear-gradient(135deg, #e1006a, #c50058) !important;
+        color: #fff !important;
+        transform: translateY(-2px) !important;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25) !important;
+      }
+
+      .erotic-btn:active {
+        transform: scale(0.97) !important;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2) !important;
+      }
+
+      .erotic-btn .call-icon {
+        position: absolute !important;
+        right: 150px !important;
+        top: 50% !important;
+        transform: translateY(-50%) !important;
+        width: 80px !important;
+        height: 80px !important;
+        pointer-events: none !important;
+      }
+
+      .erotic-btn .btn-text {
+        flex: 1 !important;
+        text-align: center !important;
+        font-weight: 700 !important;
+      }
+
+      @keyframes pulse {
+        0% {
+          transform: scale(1);
+          box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+        50% {
+          transform: scale(1.03);
+          box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+        }
+        100% {
+          transform: scale(1);
+          box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="scroll-container">
+      <div class="scroll-col">
+        <div class="track" id="col1"></div>
+      </div>
+      <div class="scroll-col">
+        <div class="track" id="col2"></div>
+      </div>
+      <div class="scroll-col">
+        <div class="track" id="col3"></div>
+      </div>
+    </div>
+    <div class="overlay"></div>
+
+    <div class="erotic-card fade-in">
+      <img src="assets/logo.jpg" class="logo mb-3" alt="Logo" />
+
+      <div class="card-title mt-2 fw-bold">VibeMatch</div>
+      <!-- subheading under title -->
+      <p class="call‐highlight mb-4">
+        <span>
+          <span class="highlight-sexxx">SEXXX</span> VIDEO CALL
+          <span class="ruppess">5₹</span> ONLY
+        </span>
+      </p>
+
+      <p class="india-tag mb-3">INDIA BEST VIDEO CALL APP</p>
+
+      <button class="btn erotic-btn" onclick="startCall()">
+        <lottie-player
+          class="call-icon"
+          src="assets/view.json"
+          background="transparent"
+          speed="1"
+          loop
+          autoplay
+        >
+        </lottie-player>
+        <span class="btn-text">START VIDEO CALL</span>
+      </button>
+    </div>
+
+    <!-- scripts -->
+    <script src="assets/js/jquery.min.js"></script>
+    <script>
+      const TOTAL = 69;
+      const tracks = [$("#col1"), $("#col2"), $("#col3")];
+
+      function init() {
+        for (let i = 1; i <= TOTAL; i++) {
+          tracks[i % 3].append(`<img src="assets/images/img${i}.webp">`);
+        }
+        tracks.forEach((t) => t.append(t.html()));
+        tracks[0].addClass("scroll-down");
+        tracks[1].addClass("scroll-up");
+        tracks[2].addClass("scroll-down");
+      }
+      init();
+
+      function startCall() {
+        if (window.AndroidBridge && window.AndroidBridge.onLoginSuccess) {
+          localStorage.setItem("vibematch_logged_in", "1");
+          AndroidBridge.onLoginSuccess();
+        }
+      }
+    </script>
+  </body>
+</html>

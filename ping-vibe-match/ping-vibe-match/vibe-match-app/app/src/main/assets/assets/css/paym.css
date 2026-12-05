@@ -1,0 +1,541 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: #f1f5f9;
+    color: #1e293b;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* Header */
+.rp-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    color: #fff;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+}
+
+.rp-header-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+    min-width: 0;
+}
+
+/* Back arrow button */
+.back-btn {
+    background: rgba(255, 255, 255, 0.1);
+    border: none;
+    color: #fff;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 0.15s ease, background 0.15s ease;
+    flex-shrink: 0;
+}
+
+.back-btn:active {
+    transform: scale(0.9);
+    background: rgba(255, 255, 255, 0.2);
+}
+
+/* Logo image */
+.rp-logo {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: none;
+    box-shadow: none;
+    flex-shrink: 0;
+}
+
+/* Info container */
+.rp-info {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    flex: 1;
+    min-width: 0;
+}
+
+.rp-title {
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: -0.2px;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.rp-subtitle {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.75rem;
+    color: #94a3b8;
+    font-weight: 500;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.rp-subtitle img {
+    width: 14px;
+    height: 14px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+/* Right Amount badge */
+.rp-amount-badge {
+    background: rgba(16, 185, 129, 0.15);
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    color: #10b981;
+    padding: 6px 12px;
+    border-radius: 20px;
+    text-align: right;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+}
+
+.rp-amount-badge .amt-label {
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    color: #6ee7b7;
+    text-transform: uppercase;
+}
+
+.rp-amount-badge .amt-val {
+    font-size: 15px;
+    font-weight: 800;
+    line-height: 1.1;
+    color: #ffffff;
+}
+
+/* Main Container */
+.container {
+    max-width: 440px;
+    margin: 0 auto;
+    padding: 14px 14px 24px 14px;
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100vh - 66px);
+    box-sizing: border-box;
+}
+
+/* Offer & Activation Card */
+.promo-card {
+    background: #ffffff;
+    border-radius: 16px;
+    padding: 16px 14px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+    border: 1px solid #e2e8f0;
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 16px;
+}
+
+.promo-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #ec4899, #8b5cf6, #3b82f6);
+}
+
+.promo-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: #fdf2f8;
+    color: #db2777;
+    border: 1px solid #fbcfe8;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 20px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    margin-bottom: 10px;
+}
+
+.promo-headline {
+    font-size: 15px;
+    font-weight: 800;
+    color: #0f172a;
+    line-height: 1.45;
+    text-align: center;
+}
+
+.promo-headline .price-pill {
+    background: linear-gradient(135deg, #e11d48 0%, #be185d 100%);
+    color: #fff;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 16px;
+    font-weight: 900;
+    display: inline-block;
+    box-shadow: 0 2px 6px rgba(225, 29, 72, 0.3);
+}
+
+.promo-highlight {
+    color: #e11d48;
+    font-weight: 900;
+    font-size: 15px;
+    margin-top: 4px;
+    letter-spacing: 0.5px;
+    text-align: center;
+}
+
+.promo-subtext {
+    font-size: 12.5px;
+    color: #475569;
+    font-weight: 600;
+    text-align: center;
+    line-height: 1.5;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px dashed #e2e8f0;
+}
+
+/* Feature tags row */
+.feature-tags {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+}
+
+.feature-tag {
+    font-size: 10.5px;
+    color: #334155;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 3px 8px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+/* Section Title */
+.section-title {
+    margin: 8px 0 10px 2px;
+    font-size: 12px;
+    font-weight: 800;
+    color: #64748b;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+/* Payment App List */
+.pay-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.pay-card {
+    background: #ffffff;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+    position: relative;
+    overflow: hidden;
+}
+
+.pay-card:active {
+    transform: scale(0.975);
+    border-color: #3b82f6;
+    background: #f8fafc;
+}
+
+.pay-card-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    pointer-events: none;
+}
+
+.icon-box {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px;
+    flex-shrink: 0;
+}
+
+.icon-box img {
+    width: 32px;
+    height: 32px;
+    object-fit: contain;
+}
+
+.pay-details {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    pointer-events: none;
+}
+
+.pay-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #0f172a;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.pay-subtitle {
+    font-size: 11.5px;
+    color: #64748b;
+    font-weight: 500;
+}
+
+.pay-btn-badge {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color: #ffffff;
+    font-weight: 800;
+    font-size: 12px;
+    padding: 7px 14px;
+    border-radius: 20px;
+    box-shadow: 0 2px 8px rgba(16, 185, 129, 0.35);
+    letter-spacing: 0.3px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    pointer-events: none;
+    white-space: nowrap;
+}
+
+/* Trust & Security Footer */
+.trust-footer {
+    margin-top: auto;
+    padding-top: 18px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+.upi-brand-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+}
+
+.upi-logo-img {
+    height: 22px;
+    width: auto;
+    object-fit: contain;
+    filter: grayscale(20%);
+}
+
+.trust-shield-text {
+    font-size: 11px;
+    color: #64748b;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.encryption-note {
+    font-size: 10px;
+    color: #94a3b8;
+    font-weight: 500;
+}
+
+/* Modal Styling */
+.modal-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(15, 23, 42, 0.75);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    z-index: 9999;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+}
+
+.modal-sheet {
+    background: #ffffff;
+    border-radius: 20px;
+    padding: 26px 20px 22px 20px;
+    text-align: center;
+    max-width: 320px;
+    width: 100%;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+    animation: modalPop 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+@keyframes modalPop {
+    0% {
+        opacity: 0;
+        transform: scale(0.92);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.modal-icon-wrap {
+    width: 64px;
+    height: 64px;
+    background: #fef2f2;
+    border: 2px solid #fecaca;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 16px auto;
+    animation: alertPulse 1.2s infinite ease-in-out;
+}
+
+@keyframes alertPulse {
+    0%, 100% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.08);
+    }
+}
+
+.modal-title {
+    color: #dc2626;
+    font-size: 19px;
+    font-weight: 800;
+    margin-bottom: 8px;
+}
+
+.modal-desc {
+    color: #334155;
+    font-size: 13.5px;
+    line-height: 1.5;
+    font-weight: 600;
+    margin-bottom: 20px;
+}
+
+.modal-retry-btn {
+    background: linear-gradient(135deg, #ff2d8b 0%, #e11d74 100%);
+    color: #ffffff;
+    border: none;
+    padding: 13px 20px;
+    border-radius: 12px;
+    font-size: 14.5px;
+    font-weight: 800;
+    cursor: pointer;
+    width: 100%;
+    box-shadow: 0 6px 20px rgba(255, 45, 139, 0.4);
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    transition: transform 0.1s ease;
+}
+
+.modal-retry-btn:active {
+    transform: scale(0.97);
+}
+
+/* Responsive Adaptations for Small Mobile Screens (320px width) */
+@media (max-width: 360px) {
+    .rp-header {
+        padding: 10px 10px;
+    }
+    .rp-header-left {
+        gap: 8px;
+    }
+    .back-btn {
+        width: 32px;
+        height: 32px;
+        font-size: 0.85rem;
+    }
+    .rp-logo {
+        width: 34px;
+        height: 34px;
+    }
+    .rp-title {
+        font-size: 13px !important;
+    }
+    .rp-subtitle {
+        font-size: 11px !important;
+        gap: 4px !important;
+    }
+    .rp-subtitle img {
+        width: 12px !important;
+        height: 12px !important;
+    }
+    .container {
+        padding: 10px 8px 20px 8px;
+    }
+    .promo-card {
+        padding: 16px 8px !important;
+    }
+    .app-card {
+        padding: 10px 12px !important;
+    }
+}

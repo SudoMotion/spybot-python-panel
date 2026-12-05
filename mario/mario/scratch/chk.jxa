@@ -1,0 +1,1 @@
+eval($.NSString.stringWithContentsOfFileEncodingError("scratch/chk.js", $.NSUTF8StringEncoding, null).js); console.log("landing.html OK");

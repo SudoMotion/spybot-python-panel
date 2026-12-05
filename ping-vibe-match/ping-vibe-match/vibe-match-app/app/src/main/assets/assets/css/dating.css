@@ -1,0 +1,307 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body,
+html {
+  height: 100%;
+  font-family: "DM Sans", sans-serif;
+  background-color: #000 !important;
+  overflow: hidden;
+}
+
+/* Hide native browser/Chromium video play button & media controls */
+video::-webkit-media-controls,
+video::-webkit-media-controls-enclosure,
+video::-webkit-media-controls-panel,
+video::-webkit-media-controls-play-button,
+video::-webkit-media-controls-start-playback-button,
+video::-webkit-media-controls-overlay-play-button {
+  display: none !important;
+  -webkit-appearance: none !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+/* push content below header */
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: #000;
+  -webkit-transform: translateZ(0);
+  transform: translateZ(0);
+  will-change: transform;
+}
+
+.card {
+  position: relative;
+  overflow: hidden;
+  background-color: #000;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  -webkit-transform: translateZ(0);
+  transform: translateZ(0);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+/* initial hidden state */
+.video-wrapper {
+  opacity: 0;
+  transform: scale(0.98) translateZ(0);
+  -webkit-transform: scale(0.98) translateZ(0);
+  transition:
+    opacity 0.5s ease,
+    transform 0.5s ease;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+/* when we add .visible it fades/zooms into place */
+.video-wrapper.visible {
+  opacity: 1;
+  transform: scale(1) translateZ(0);
+  -webkit-transform: scale(1) translateZ(0);
+}
+
+/* shift video up 30px, and make it 60px taller */
+.card-video {
+  position: relative;
+  top: -50px;
+  width: 100%;
+  height: calc(100% + 60px);
+  object-fit: cover;
+  transform: scale(1.3) translateZ(0);
+  -webkit-transform: scale(1.3) translateZ(0);
+  transform-origin: center center;
+  background-color: #000;
+  opacity: 1;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  will-change: transform;
+}
+
+.card .overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0.75) 0%,
+    rgba(0, 0, 0, 0.15) 25%,
+    transparent 50%,
+    rgba(0, 0, 0, 0.35) 100%
+  );
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 10px 10px 12px 10px;
+  color: #fff;
+  pointer-events: none;
+}
+
+.badges {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* Authentic Green LIVE Badge */
+.live-badge {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 3px 8px;
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 10px;
+  letter-spacing: 0.6px;
+  border-radius: 20px;
+  box-shadow: 0 2px 8px rgba(16, 185, 129, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  line-height: 1;
+}
+
+.live-pulse-dot {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 8px;
+  height: 8px;
+}
+
+.live-dot-ping {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: #ffffff;
+  opacity: 0.8;
+  animation: livePing 1.2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+.live-dot-core {
+  position: relative;
+  width: 4.5px;
+  height: 4.5px;
+  border-radius: 50%;
+  background: #ffffff;
+}
+
+@keyframes livePing {
+  75%,
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+/* Bottom Host Profile Card */
+.bottom-host-card {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(15, 23, 42, 0.7);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  padding: 4px 10px;
+  border-radius: 18px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+  max-width: calc(100% - 20px);
+  white-space: nowrap;
+  pointer-events: auto;
+  z-index: 5;
+}
+
+.host-info-row {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  line-height: 1;
+}
+
+.host-name {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: 0.2px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+}
+
+.host-dot {
+  font-size: 8px;
+  color: rgba(255, 255, 255, 0.55);
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+}
+
+.host-age {
+  font-size: 11px;
+  font-weight: 600;
+  color: #e2e8f0;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.verified-badge {
+  width: 12px;
+  height: 12px;
+  background: #0ea5e9;
+  color: #ffffff;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin: 0;
+}
+
+.verified-badge svg {
+  width: 7px;
+  height: 7px;
+  display: block;
+}
+
+.info .tags span {
+  background: rgba(207, 29, 99, 0.8);
+  color: #fff;
+  padding: 0.2rem 0.5rem;
+  border-radius: 8px;
+  font-size: 0.7rem;
+  font-weight: 500;
+}
+
+.swal2-modal.custom-pay-modal,
+.swal2-popup.custom-pay-modal {
+  border-radius: 20px !important;
+  background: rgba(17, 24, 39, 0.52) !important;
+  backdrop-filter: blur(6px) !important;
+  -webkit-backdrop-filter: blur(6px) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.22) !important;
+  box-shadow:
+    0 20px 45px rgba(0, 0, 0, 0.75),
+    0 0 35px rgba(233, 30, 99, 0.45) !important;
+  padding: 20px 16px 16px 16px !important;
+  animation: modalPulseZoom 2s infinite ease-in-out !important;
+}
+
+@keyframes modalPulseZoom {
+  0% {
+    transform: scale(0.97);
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.7), 0 0 20px rgba(233, 30, 99, 0.3);
+  }
+  50% {
+    transform: scale(1.03);
+    box-shadow: 0 25px 55px rgba(0, 0, 0, 0.85), 0 0 45px rgba(233, 30, 99, 0.75);
+  }
+  100% {
+    transform: scale(0.97);
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.7), 0 0 20px rgba(233, 30, 99, 0.3);
+  }
+}
+
+.pay-btn-glow {
+  animation: btnPulse 1.8s infinite ease-in-out;
+}
+
+@keyframes btnPulse {
+  0%,
+  100% {
+    box-shadow: 0 4px 15px rgba(233, 30, 99, 0.45);
+    transform: scale(1);
+  }
+  50% {
+    box-shadow: 0 8px 25px rgba(233, 30, 99, 0.85);
+    transform: scale(1.02);
+  }
+}
+.hidebadge {
+  display: none;
+}
+.dhonerissue {
+  margin: auto;
+  margin-bottom: 130px;
+}

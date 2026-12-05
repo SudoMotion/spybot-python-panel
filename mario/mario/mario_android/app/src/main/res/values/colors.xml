@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Premium MARIO CORE Dark / Velvet Crimson Palette -->
+    <color name="mario_bg">#06060B</color>
+    <color name="mario_card">#0D0D0D</color>
+    <color name="mario_card_border">#6B0000</color>
+    <color name="mario_primary">#E52521</color>
+    <color name="mario_primary_light">#FF3B38</color>
+    <color name="mario_primary_dark">#8A0A08</color>
+    <color name="mario_accent">#FF4D4A</color>
+    <color name="mario_text_primary">#F8FAFC</color>
+    <color name="mario_text_secondary">#94A3B8</color>
+    <color name="mario_text_dim">#64748B</color>
+    <color name="mario_success">#00D696</color>
+    <color name="mario_warning">#F59E0B</color>
+    <color name="mario_danger">#EF4444</color>
+    <color name="mario_terminal_bg">#030307</color>
+    <color name="mario_overlay_bg">#101020</color>
+
+    <!-- Custom Status Bar Pill Appearance States -->
+    <color name="status_success_bg">#1B5E20</color>
+    <color name="status_error_bg">#7F0000</color>
+    <color name="status_pending_bg">#1A1A2E</color>
+</resources>

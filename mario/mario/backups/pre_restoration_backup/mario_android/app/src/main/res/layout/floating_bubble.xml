@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/floating_bubble_root"
+    android:layout_width="58dp"
+    android:layout_height="58dp"
+    android:background="@drawable/bubble_background"
+    android:clipToOutline="true"
+    android:elevation="12dp">
+
+    <!-- Official MARIO Logo: Perfectly centered, maintaining original 1:1 circular proportions without stretching or cropping -->
+    <ImageView
+        android:id="@+id/bubble_logo"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_gravity="center"
+        android:padding="2.5dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/logo"
+        android:contentDescription="MARIO CORE Floating Icon" />
+
+</FrameLayout>

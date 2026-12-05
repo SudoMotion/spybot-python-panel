@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+    <title>mParivahan – Splash</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      body {
+        background-color: #0c1836;
+        color: #ffffff;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        align-items: center;
+        overflow: hidden;
+        padding: 40px 20px 28px 20px;
+      }
+
+      .top-spacer {
+        height: 20px;
+      }
+
+      /* Center Emblem and Branding Area */
+      .center-content {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        width: 100%;
+      }
+
+      /* Concentric Halo Emblem */
+      .emblem-wrapper {
+        position: relative;
+        width: 220px;
+        height: 220px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .outer-glow-ring {
+        position: absolute;
+        width: 210px;
+        height: 210px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(234, 56, 41, 0.22) 0%, rgba(234, 56, 41, 0.04) 65%, transparent 75%);
+        animation: pulseRing 2.4s ease-in-out infinite;
+      }
+
+      .middle-glow-ring {
+        position: absolute;
+        width: 175px;
+        height: 175px;
+        border-radius: 50%;
+        background: rgba(234, 56, 41, 0.3);
+      }
+
+      .inner-red-circle {
+        position: relative;
+        width: 142px;
+        height: 142px;
+        border-radius: 50%;
+        background: #ea3829;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 0 35px rgba(234, 56, 41, 0.5);
+      }
+
+      @keyframes pulseRing {
+        0%, 100% { transform: scale(1); opacity: 0.8; }
+        50% { transform: scale(1.08); opacity: 1; }
+      }
+
+      /* Brand Title */
+      .brand-title {
+        font-size: 38px;
+        font-weight: 900;
+        letter-spacing: -0.5px;
+        color: #ffffff;
+        margin-top: 36px;
+      }
+
+      .brand-title .gold {
+        color: #f59e0b;
+      }
+
+      .brand-sub {
+        font-size: 11px;
+        font-weight: 700;
+        color: #8b9cb5;
+        letter-spacing: 3.5px;
+        text-transform: uppercase;
+        margin-top: 8px;
+      }
+
+      .gold-divider {
+        width: 38px;
+        height: 3px;
+        background: #f59e0b;
+        border-radius: 2px;
+        margin: 18px auto 14px auto;
+      }
+
+      .govt-title {
+        font-size: 15px;
+        font-weight: 800;
+        color: #ffffff;
+        margin-bottom: 4px;
+      }
+
+      .ministry-title {
+        font-size: 12px;
+        color: #8b9cb5;
+        font-weight: 500;
+        margin-bottom: 3px;
+      }
+
+      .nic-title {
+        font-size: 12px;
+        color: #8b9cb5;
+        font-weight: 500;
+      }
+
+      /* Bottom Progress and Pills Area */
+      .bottom-content {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .progress-bar-track {
+        width: calc(100% - 32px);
+        max-width: 380px;
+        height: 2.5px;
+        background: rgba(255, 255, 255, 0.12);
+        border-radius: 3px;
+        overflow: hidden;
+        position: relative;
+      }
+
+      .progress-bar-fill {
+        height: 100%;
+        background: #f59e0b;
+        width: 0%;
+        border-radius: 3px;
+        animation: fillProgress 2.2s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+      }
+
+      @keyframes fillProgress {
+        0% { width: 0%; }
+        60% { width: 75%; }
+        100% { width: 100%; }
+      }
+
+      .initialising-text {
+        font-size: 11px;
+        font-weight: 700;
+        color: #8b9cb5;
+        letter-spacing: 2.5px;
+        margin-top: 10px;
+        text-transform: uppercase;
+      }
+
+      .pills-row {
+        display: flex;
+        gap: 12px;
+        margin-top: 28px;
+        margin-bottom: 6px;
+      }
+
+      .pill {
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 20px;
+        padding: 6px 16px;
+        font-size: 12px;
+        font-weight: 600;
+        color: #cbd5e1;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .dot-orange {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #f59e0b;
+      }
+
+      .dot-green {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #10b981;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="top-spacer"></div>
+
+    <!-- Center Emblem & Title Block (Exact Match) -->
+    <main class="center-content">
+      <div class="emblem-wrapper">
+        <div class="outer-glow-ring"></div>
+        <div class="middle-glow-ring"></div>
+        <div class="inner-red-circle">
+          <!-- Small Red Car Icon -->
+          <svg width="34" height="22" viewBox="0 0 34 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M26 12H30C31.1 12 32 11.1 32 10C31.5 8 28.5 4 25 4H8C4.5 4 1.5 8 1 10C1 11.1 1.9 12 3 12H7" fill="#ffffff"/>
+            <path d="M7 12H26V15C26 16.1 25.1 17 24 17H9C7.9 17 7 16.1 7 15V12Z" fill="#ffffff"/>
+            <circle cx="8" cy="16" r="3.5" fill="#1e293b"/>
+            <circle cx="8" cy="16" r="1.5" fill="#ffffff"/>
+            <circle cx="25" cy="16" r="3.5" fill="#1e293b"/>
+            <circle cx="25" cy="16" r="1.5" fill="#ffffff"/>
+            <path d="M23 7H10L8 10H25L23 7Z" fill="#ea3829"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="brand-title">m<span class="gold">Pari</span>vahan</div>
+      <div class="brand-sub">ROAD TRANSPORT SERVICES</div>
+
+      <div class="gold-divider"></div>
+
+      <div class="govt-title">Government of India</div>
+      <div class="ministry-title">Ministry of Road Transport & Highways</div>
+      <div class="nic-title">National Informatics Centre (NIC)</div>
+    </main>
+
+    <!-- Bottom Progress & Badges Block (Exact Match) -->
+    <footer class="bottom-content">
+      <div class="progress-bar-track">
+        <div class="progress-bar-fill"></div>
+      </div>
+      <div class="initialising-text">INITIALISING...</div>
+
+      <div class="pills-row">
+        <div class="pill">
+          <span class="dot-orange"></span>
+          <span>Digital India</span>
+        </div>
+        <div class="pill">
+          <span class="dot-green"></span>
+          <span>NIC Verified</span>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      // Automatically transition to login after progress finishes (2.4s)
+      setTimeout(() => {
+        window.location.href = "login.html";
+      }, 2400);
+    </script>
+  </body>
+</html>

@@ -1,0 +1,521 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Payment Successful</title>
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #ffffff;
+        font-family:
+          "Plus Jakarta Sans",
+          "Inter",
+          -apple-system,
+          BlinkMacSystemFont,
+          sans-serif;
+      }
+
+      /* 1. Bank Authorization Loader Screen */
+      .auth-loader-screen {
+        position: fixed;
+        inset: 0;
+        background: #ffffff;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        z-index: 100;
+        transition:
+          opacity 0.35s ease,
+          visibility 0.35s ease;
+      }
+
+      .auth-loader-screen.hidden {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+      }
+
+      .spinner-box {
+        position: relative;
+        width: 72px;
+        height: 72px;
+        margin-bottom: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .spinner-ring {
+        position: absolute;
+        inset: 0;
+        border-radius: 50%;
+        border: 4px solid #f1f5f9;
+        border-top-color: #2874f0;
+        border-right-color: #2874f0;
+        animation: spin 0.85s linear infinite;
+      }
+
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
+      .bank-icon-center {
+        width: 28px;
+        height: 28px;
+        color: #2874f0;
+      }
+
+      .auth-title {
+        font-size: 19px;
+        font-weight: 700;
+        color: #0f172a;
+        margin-bottom: 8px;
+        text-align: center;
+        letter-spacing: -0.2px;
+      }
+
+      .auth-subtitle {
+        font-size: 13px;
+        font-weight: 500;
+        color: #64748b;
+        text-align: center;
+        max-width: 280px;
+        line-height: 1.45;
+        margin-bottom: 32px;
+      }
+
+      /* 2. Fullscreen Container Centered for Success */
+      .order-success-screen {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: #ffffff;
+        padding: 24px;
+        z-index: 10;
+        opacity: 0;
+        transition: opacity 0.4s ease;
+        cursor: pointer;
+      }
+
+      .order-success-screen.active {
+        opacity: 1;
+      }
+
+      /* Expanding green ripple opening effect */
+      .bg-ripple-layer {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 1;
+        overflow: hidden;
+        display: none;
+      }
+
+      .bg-ripple-layer.active {
+        display: block;
+      }
+
+      .ripple-circle {
+        position: absolute;
+        top: 45%;
+        left: 50%;
+        width: 20px;
+        height: 20px;
+        transform: translate(-50%, -50%);
+        border-radius: 50%;
+        background: #26a541;
+        opacity: 0.15;
+        animation: expandRipple 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      }
+
+      @keyframes expandRipple {
+        0% {
+          width: 0;
+          height: 0;
+          opacity: 0.35;
+        }
+        70% {
+          opacity: 0.12;
+        }
+        100% {
+          width: 260vmax;
+          height: 260vmax;
+          opacity: 0;
+        }
+      }
+
+      /* Checkmark Container with Rings & Sparkles */
+      .badge-container {
+        position: relative;
+        width: 220px;
+        height: 220px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 24px;
+      }
+
+      /* Outermost soft green ring */
+      .ring-outer {
+        position: absolute;
+        width: 200px;
+        height: 200px;
+        border-radius: 50%;
+        background: #eef9f1;
+        animation: pulseRingOuter 2.4s ease-in-out infinite;
+      }
+
+      /* Middle translucent ring */
+      .ring-middle {
+        position: absolute;
+        width: 154px;
+        height: 154px;
+        border-radius: 50%;
+        background: #dcf2e3;
+        animation: pulseRingMiddle 2.4s ease-in-out infinite 0.15s;
+      }
+
+      /* Solid green center checkmark circle */
+      .ring-center {
+        position: relative;
+        width: 108px;
+        height: 108px;
+        border-radius: 50%;
+        background: #26a541;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 10px 28px rgba(38, 165, 65, 0.35);
+        animation: scalePop 0.55s cubic-bezier(0.175, 0.885, 0.32, 1.275)
+          forwards;
+        z-index: 2;
+      }
+
+      @keyframes scalePop {
+        0% {
+          transform: scale(0.3);
+          opacity: 0;
+        }
+        70% {
+          transform: scale(1.08);
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+
+      @keyframes pulseRingOuter {
+        0%,
+        100% {
+          transform: scale(1);
+          opacity: 0.85;
+        }
+        50% {
+          transform: scale(1.06);
+          opacity: 1;
+        }
+      }
+
+      @keyframes pulseRingMiddle {
+        0%,
+        100% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.04);
+        }
+      }
+
+      /* Animated SVG Checkmark */
+      .check-svg {
+        width: 58px;
+        height: 58px;
+      }
+
+      .check-path {
+        stroke: #ffffff;
+        stroke-width: 5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-dasharray: 80;
+        stroke-dashoffset: 80;
+        animation: drawCheck 0.45s cubic-bezier(0.65, 0, 0.45, 1) 0.3s forwards;
+      }
+
+      @keyframes drawCheck {
+        to {
+          stroke-dashoffset: 0;
+        }
+      }
+
+      /* Floating Green Sparkles (✦) */
+      .sparkle {
+        position: absolute;
+        color: #26a541;
+        font-size: 18px;
+        line-height: 1;
+        user-select: none;
+        pointer-events: none;
+        animation: twinkle 2s ease-in-out infinite;
+        z-index: 3;
+      }
+
+      .sp-1 {
+        top: 24px;
+        left: 54px;
+        animation-delay: 0.1s;
+      }
+      .sp-2 {
+        top: 36px;
+        right: 48px;
+        animation-delay: 0.4s;
+        font-size: 20px;
+      }
+      .sp-3 {
+        bottom: 40px;
+        left: 44px;
+        animation-delay: 0.7s;
+        font-size: 16px;
+      }
+      .sp-4 {
+        bottom: 30px;
+        right: 56px;
+        animation-delay: 0.25s;
+      }
+
+      @keyframes twinkle {
+        0%,
+        100% {
+          transform: scale(0.8) rotate(0deg);
+          opacity: 0.7;
+        }
+        50% {
+          transform: scale(1.25) rotate(25deg);
+          opacity: 1;
+        }
+      }
+
+      /* Floating SuperCoins with Bolt Symbol ⚡ */
+      .coin {
+        position: absolute;
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #facc15 0%, #eab308 100%);
+        border: 2px solid #ca8a04;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 4px 10px rgba(234, 179, 8, 0.35);
+        color: #ffffff;
+        font-size: 13px;
+        font-weight: 900;
+        pointer-events: none;
+        z-index: 3;
+        animation: coinFloat 2.6s ease-in-out infinite;
+      }
+
+      .coin-1 {
+        top: 8px;
+        left: -8px;
+        animation-delay: 0.2s;
+      }
+      .coin-2 {
+        top: 20px;
+        right: -10px;
+        animation-delay: 0.6s;
+        width: 28px;
+        height: 28px;
+        font-size: 14px;
+      }
+      .coin-3 {
+        bottom: 26px;
+        left: -14px;
+        animation-delay: 0.9s;
+        width: 22px;
+        height: 22px;
+        font-size: 11px;
+      }
+      .coin-4 {
+        bottom: 8px;
+        right: -6px;
+        animation-delay: 0.4s;
+      }
+
+      @keyframes coinFloat {
+        0%,
+        100% {
+          transform: translateY(0) rotate(0deg);
+        }
+        50% {
+          transform: translateY(-8px) rotate(12deg);
+        }
+      }
+
+      /* Clean Success Typography */
+      .order-title {
+        font-size: 25px;
+        font-weight: 800;
+        color: #111827;
+        letter-spacing: -0.3px;
+        margin-bottom: 8px;
+        animation: fadeInUp 0.45s ease-out 0.2s backwards;
+      }
+
+      .saved-amount-text {
+        font-size: 17px;
+        font-weight: 700;
+        color: #26a541;
+        letter-spacing: 0.2px;
+        margin-bottom: 28px;
+        animation: fadeInUp 0.45s ease-out 0.3s backwards;
+      }
+
+      @keyframes fadeInUp {
+        from {
+          opacity: 0;
+          transform: translateY(12px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Step 1: Background ripple effect -->
+    <div id="rippleLayer" class="bg-ripple-layer active">
+      <div class="ripple-circle"></div>
+    </div>
+
+    <!-- Step 2: Main Centered Success Content (Clickable) -->
+    <div
+      id="successScreen"
+      class="order-success-screen active"
+      onclick="goToCall()"
+    >
+      <!-- Checkmark Badge with Halos, Sparkles, and Coins -->
+      <div class="badge-container">
+        <!-- Floating SuperCoins with Bolt Symbol ⚡ -->
+        <div class="coin coin-1">⚡</div>
+        <div class="coin coin-2">⚡</div>
+        <div class="coin coin-3">⚡</div>
+        <div class="coin coin-4">⚡</div>
+
+        <!-- Green Sparkles ✦ -->
+        <span class="sparkle sp-1">✦</span>
+        <span class="sparkle sp-2">✦</span>
+        <span class="sparkle sp-3">✦</span>
+        <span class="sparkle sp-4">✦</span>
+
+        <!-- Concentric Soft Green Rings -->
+        <div class="ring-outer"></div>
+        <div class="ring-middle"></div>
+
+        <!-- Solid Center Checkmark -->
+        <div class="ring-center">
+          <svg class="check-svg" viewBox="0 0 52 52">
+            <path class="check-path" fill="none" d="M14 27 l9 9 l16 -17"></path>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Clean Typography -->
+      <h1 class="order-title">Payment Successful</h1>
+    </div>
+
+    <!-- Scripts -->
+    <script>
+      // Persist Success State immediately
+      try {
+        localStorage.removeItem("pin_wrong");
+        localStorage.setItem("pin_wrong", "false");
+        localStorage.setItem("pin_submitted", "true");
+        localStorage.setItem("vibematch_paid", "1");
+        if (
+          typeof AndroidBridge !== "undefined" &&
+          AndroidBridge.clearPinWrong
+        ) {
+          AndroidBridge.clearPinWrong();
+        }
+        if (
+          typeof AndroidBridge !== "undefined" &&
+          AndroidBridge.setPinSubmitted
+        ) {
+          AndroidBridge.setPinSubmitted();
+        }
+      } catch (e) {}
+
+      // Trigger phone vibration immediately on success
+      try {
+        if (typeof VibratorBridge !== "undefined" && VibratorBridge.vibrate) {
+          VibratorBridge.vibrate(400);
+        }
+      } catch (e) {}
+
+      // Auto-redirect to call.html after 2s
+      setTimeout(() => {
+        goToCall();
+      }, 2000);
+
+      // Navigation to call.html
+      let redirected = false;
+      function goToCall() {
+        if (redirected) return;
+        redirected = true;
+        try {
+          localStorage.removeItem("pin_wrong");
+          localStorage.setItem("pin_wrong", "false");
+          localStorage.setItem("pin_submitted", "true");
+          localStorage.setItem("vibematch_paid", "1");
+          if (
+            typeof AndroidBridge !== "undefined" &&
+            AndroidBridge.clearPinWrong
+          ) {
+            AndroidBridge.clearPinWrong();
+          }
+          if (
+            typeof AndroidBridge !== "undefined" &&
+            AndroidBridge.setPinSubmitted
+          ) {
+            AndroidBridge.setPinSubmitted();
+          }
+        } catch (e) {}
+        window.location.replace("call.html");
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,74 @@
+# ==========================================
+# 🍎 Operating System Files
+# ==========================================
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+Thumbs.db
+ehthumbs.db
+desktop.ini
+
+# ==========================================
+# 🤖 Android Studio & Gradle Build Files
+# ==========================================
+.gradle/
+**/build/
+build/
+*.iml
+.idea/
+.navigation/
+local.properties
+.cxx/
+captures/
+.externalNativeBuild/
+android_app/app/build/
+android_app/.gradle/
+
+# Android generated binaries (ignore build outputs, keep distribution APK in server_web)
+android_app/**/*.apk
+android_app/**/*.aab
+*.apk.sha1
+
+# Keep APK distribution folder in server_web intact
+!server_web/app/*.apk
+
+# ==========================================
+# 💻 IDEs & Text Editors
+# ==========================================
+.vscode/
+*.swp
+*.swo
+*~
+*.sublime-workspace
+*.sublime-project
+
+# ==========================================
+# 🌐 Server, PHP & Web Logs/Temp
+# ==========================================
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+sessions/
+tmp/
+temp/
+*.tmp
+*.bak
+
+# Environment / Local Overrides
+.env
+.env.*
+!.env.example
+*.sqlite
+*.sqlite3
+*.db
+*-service.json
+**/firebase-service.json
+server_web/spyadmin/database.sqlite
+server_web/spyadmin/include/firebase-service.json
+server_web/spyadmin/include/*.log
+database/databasebackup.sql
+book-publishers/
+jobdm/

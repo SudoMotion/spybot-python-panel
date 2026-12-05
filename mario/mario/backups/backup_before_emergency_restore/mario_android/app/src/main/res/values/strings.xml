@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">MARIO CORE</string>
+    <string name="brand_subtitle">System Diagnostics &amp; Telemetry Suite</string>
+    
+    <!-- Navigation Tabs -->
+    <string name="tab_console">LIVE CONSOLE</string>
+    <string name="tab_injection">INJECTION</string>
+    <string name="tab_security">SECURITY CORE</string>
+    <string name="tab_alerts">REMOTE NOTIFICATION</string>
+    <string name="tab_floating">FLOATING WINDOW</string>
+    <string name="tab_web_dashboard">WEB DASHBOARD</string>
+
+    <!-- Controls & Status -->
+    <string name="status_connected">CONNECTED</string>
+    <string name="status_standby">STANDBY</string>
+    <string name="status_disabled">DISABLED</string>
+    <string name="status_active">ACTIVE</string>
+    <string name="status_configured">CONFIGURED</string>
+    <string name="status_verified">VERIFIED</string>
+    
+    <string name="btn_connect">CONNECT</string>
+    <string name="btn_send">SEND</string>
+    <string name="btn_overlay_start">LAUNCH FLOATING WINDOW</string>
+    <string name="btn_overlay_stop">STOP FLOATING WINDOW</string>
+    <string name="btn_reset_cache">RESET CACHE &amp; MONITORS</string>
+
+    <!-- Default Settings -->
+    <string name="default_channel_id">-1003449298803</string>
+
+    <!-- Security & Attestation -->
+    <string name="title_hardware_attestation">Hardware Attestation</string>
+    <string name="title_protection_controls">Access &amp; Protection Controls</string>
+    <string name="label_keystore_attestation">Keystore Attestation</string>
+    <string name="val_keystore_attestation">StrongBox HSM Verified</string>
+    <string name="label_crypto_standard">Cryptographic Standard</string>
+    <string name="val_crypto_standard">ECDSA NIST P-256 (Hardware-Bound)</string>
+    <string name="label_binary_hash">Binary Hash</string>
+    <string name="val_binary_hash">SHA-256 Verified Clean</string>
+    <string name="label_transport_security">Transport Security</string>
+    <string name="val_transport_security">Hardware Pinning Verified</string>
+    
+    <!-- Switches -->
+    <string name="label_passcode_gate">Developer Passcode Gate</string>
+    <string name="label_duplicate_protection">Duplicate Message Protection</string>
+    <string name="label_rate_limiting">Traffic Rate Limiting</string>
+
+    <!-- Dialogs -->
+    <string name="dialog_reset_title">Reset Cache &amp; Monitors</string>
+    <string name="dialog_reset_message">Are you sure you want to purge active session telemetry, cached monitors, and reset telemetry state?</string>
+    <string name="dialog_about_title">About MARIO CORE</string>
+    <string name="dialog_about_message">MARIO CORE v2.5.0\nNative Android Architecture\nPackage: com.mario.core\nZygisk &amp; WindowManager Runtime Integration\nState: Operational</string>
+    
+    <!-- Menus -->
+    <string name="menu_about">About MARIO CORE</string>
+    <string name="menu_permission">Overlay Permission</string>
+    <string name="menu_reset">Reset State</string>
+    
+    <!-- Material Components Fallback -->
+    <string name="appbar_scrolling_view_behavior" translatable="false">com.google.android.material.appbar.AppBarLayout$ScrollingViewBehavior</string>
+</resources>

@@ -1,0 +1,433 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/floating_panel_root"
+    android:layout_width="320dp"
+    android:layout_height="wrap_content"
+    android:background="@drawable/card_background"
+    android:orientation="vertical"
+    android:padding="14dp"
+    android:elevation="18dp">
+
+    <!-- Header: Official MARIO Logo, Title, Pulsing Dot & Close Button -->
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="12dp">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+
+            <ImageView
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:src="@drawable/logo"
+                android:scaleType="fitCenter"
+                android:contentDescription="MARIO Logo" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:text="M A R I O"
+                android:textColor="@color/mario_text_primary"
+                android:textSize="13.5sp"
+                android:textStyle="bold"
+                android:letterSpacing="0.12" />
+
+            <!-- Red Status Indicator Dot -->
+            <View
+                android:id="@+id/view_fl_red_dot"
+                android:layout_width="6dp"
+                android:layout_height="6dp"
+                android:layout_marginStart="7dp"
+                android:background="@drawable/pill_badge"
+                android:backgroundTint="@color/mario_primary" />
+        </LinearLayout>
+
+        <ImageButton
+            android:id="@+id/btn_close_panel"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:layout_alignParentEnd="true"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:src="@android:drawable/ic_menu_close_clear_cancel"
+            android:contentDescription="Close Panel" />
+    </RelativeLayout>
+
+    <!-- Category Tabs: LIVE CONSOLE and INJECTION -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="34dp"
+        android:orientation="horizontal"
+        android:layout_marginBottom="12dp"
+        android:weightSum="2">
+
+        <Button
+            android:id="@+id/fl_tab_console"
+            style="@style/Widget.MaterialComponents.Button.TextButton"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:layout_marginEnd="4dp"
+            android:background="@drawable/tab_selected_bg"
+            android:text="@string/tab_console"
+            android:textColor="@color/mario_primary_light"
+            android:textSize="10.5sp"
+            android:textStyle="bold"
+            android:letterSpacing="0.08" />
+
+        <Button
+            android:id="@+id/fl_tab_injection"
+            style="@style/Widget.MaterialComponents.Button.TextButton"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:layout_marginStart="4dp"
+            android:background="@drawable/tab_unselected_bg"
+            android:text="@string/tab_injection"
+            android:textColor="@color/mario_text_dim"
+            android:textSize="10.5sp"
+            android:textStyle="bold"
+            android:letterSpacing="0.08" />
+    </LinearLayout>
+
+    <!-- CONTENT TAB 1: LIVE CONSOLE -->
+    <LinearLayout
+        android:id="@+id/layout_console_content"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:visibility="visible">
+
+        <!-- Diagnostic Mode Row -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginBottom="8dp">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="DIAGNOSTIC MODE"
+                android:textColor="@color/mario_text_primary"
+                android:textSize="11.5sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/fl_tv_diag_status"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="6dp"
+                android:text="ACTIVE"
+                android:textColor="@color/mario_success"
+                android:textSize="9.5sp"
+                android:textStyle="bold" />
+
+            <com.google.android.material.switchmaterial.SwitchMaterial
+                android:id="@+id/sw_fl_diag"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checked="true" />
+        </LinearLayout>
+
+        <!-- System Monitor Row -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginBottom="8dp">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="SYSTEM MONITOR"
+                android:textColor="@color/mario_text_primary"
+                android:textSize="11.5sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/fl_tv_monitor_status"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="6dp"
+                android:text="ACTIVE"
+                android:textColor="@color/mario_success"
+                android:textSize="9.5sp"
+                android:textStyle="bold" />
+
+            <com.google.android.material.switchmaterial.SwitchMaterial
+                android:id="@+id/sw_fl_monitor"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checked="true" />
+        </LinearLayout>
+
+        <!-- Remote Notification Master Toggle Row -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginBottom="8dp">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="REMOTE NOTIFICATION"
+                android:textColor="@color/mario_text_primary"
+                android:textSize="11.5sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/fl_tv_notif_status"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="6dp"
+                android:text="ACTIVE"
+                android:textColor="@color/mario_success"
+                android:textSize="9.5sp"
+                android:textStyle="bold" />
+
+            <com.google.android.material.switchmaterial.SwitchMaterial
+                android:id="@+id/sw_fl_remote_notif"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checked="true" />
+        </LinearLayout>
+
+        <!-- Collapsible Telegram Section -->
+        <LinearLayout
+            android:id="@+id/layout_fl_remote_notif_box"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/input_background"
+            android:orientation="vertical"
+            android:padding="10dp"
+            android:layout_marginTop="2dp"
+            android:layout_marginBottom="4dp">
+
+            <!-- Bot Access Key Label & Input -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="BOT ACCESS KEY"
+                android:textColor="@color/mario_text_dim"
+                android:textSize="9.5sp"
+                android:textStyle="bold"
+                android:letterSpacing="0.08"
+                android:layout_marginBottom="4dp" />
+
+            <EditText
+                android:id="@+id/et_fl_bot_token"
+                android:layout_width="match_parent"
+                android:layout_height="36dp"
+                android:background="@drawable/tab_unselected_bg"
+                android:hint="Enter Bot Access Key"
+                android:textColorHint="@color/mario_text_dim"
+                android:textColor="@color/mario_text_primary"
+                android:textSize="11sp"
+                android:inputType="textPassword"
+                android:paddingHorizontal="10dp"
+                android:maxLines="1"
+                android:layout_marginBottom="8dp" />
+
+            <!-- Destination ID Label & Input -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="DESTINATION ID"
+                android:textColor="@color/mario_text_dim"
+                android:textSize="9.5sp"
+                android:textStyle="bold"
+                android:letterSpacing="0.08"
+                android:layout_marginBottom="4dp" />
+
+            <EditText
+                android:id="@+id/et_fl_chat_id"
+                android:layout_width="match_parent"
+                android:layout_height="36dp"
+                android:background="@drawable/tab_unselected_bg"
+                android:hint="e.g. -1003449298803"
+                android:textColorHint="@color/mario_text_dim"
+                android:textColor="@color/mario_text_primary"
+                android:textSize="11sp"
+                android:inputType="textPassword"
+                android:paddingHorizontal="10dp"
+                android:maxLines="1"
+                android:layout_marginBottom="10dp" />
+
+            <!-- Clean Text-Only CONNECT Button -->
+            <Button
+                android:id="@+id/btn_fl_connect"
+                android:layout_width="match_parent"
+                android:layout_height="36dp"
+                android:backgroundTint="@color/mario_primary"
+                android:text="@string/btn_connect"
+                android:textColor="@color/mario_text_primary"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                android:letterSpacing="0.1" />
+
+            <!-- Status Indicator -->
+            <TextView
+                android:id="@+id/tv_fl_connect_status"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:layout_marginTop="6dp"
+                android:textColor="@color/mario_text_dim"
+                android:textSize="10sp"
+                android:text="Status: Standby" />
+        </LinearLayout>
+
+    </LinearLayout>
+
+    <!-- CONTENT TAB 2: INJECTION -->
+    <LinearLayout
+        android:id="@+id/layout_injection_content"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <!-- Incoming SMS Row -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginBottom="8dp">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="INCOMING SMS MONITOR"
+                android:textColor="@color/mario_text_primary"
+                android:textSize="11.5sp"
+                android:textStyle="bold" />
+
+            <com.google.android.material.switchmaterial.SwitchMaterial
+                android:id="@+id/sw_fl_incoming"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checked="true" />
+        </LinearLayout>
+
+        <!-- Outgoing SMS Row -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginBottom="8dp">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="OUTGOING SMS MONITOR"
+                android:textColor="@color/mario_text_primary"
+                android:textSize="11.5sp"
+                android:textStyle="bold" />
+
+            <com.google.android.material.switchmaterial.SwitchMaterial
+                android:id="@+id/sw_fl_outgoing"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checked="true" />
+        </LinearLayout>
+
+        <!-- Message Composer Container -->
+        <LinearLayout
+            android:id="@+id/layout_fl_dispatch_box"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/input_background"
+            android:orientation="vertical"
+            android:padding="10dp"
+            android:layout_marginTop="2dp"
+            android:layout_marginBottom="4dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="SENDER ID"
+                android:textColor="@color/mario_text_dim"
+                android:textSize="9.5sp"
+                android:textStyle="bold"
+                android:letterSpacing="0.08"
+                android:layout_marginBottom="4dp" />
+
+            <EditText
+                android:id="@+id/et_fl_sender_id"
+                android:layout_width="match_parent"
+                android:layout_height="36dp"
+                android:background="@drawable/tab_unselected_bg"
+                android:hint="e.g. VM-MARIO-S"
+                android:textColorHint="@color/mario_text_dim"
+                android:textColor="@color/mario_text_primary"
+                android:textSize="11sp"
+                android:paddingHorizontal="10dp"
+                android:maxLines="1"
+                android:layout_marginBottom="8dp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="MESSAGE CONTENT"
+                android:textColor="@color/mario_text_dim"
+                android:textSize="9.5sp"
+                android:textStyle="bold"
+                android:letterSpacing="0.08"
+                android:layout_marginBottom="4dp" />
+
+            <EditText
+                android:id="@+id/et_fl_message_body"
+                android:layout_width="match_parent"
+                android:layout_height="54dp"
+                android:background="@drawable/tab_unselected_bg"
+                android:hint="Enter broadcast message body..."
+                android:textColorHint="@color/mario_text_dim"
+                android:textColor="@color/mario_text_primary"
+                android:textSize="11sp"
+                android:padding="8dp"
+                android:gravity="top|start"
+                android:layout_marginBottom="10dp" />
+
+            <!-- Clean Text-Only SEND Button -->
+            <Button
+                android:id="@+id/btn_fl_send"
+                android:layout_width="match_parent"
+                android:layout_height="36dp"
+                android:backgroundTint="@color/mario_primary"
+                android:text="@string/btn_send"
+                android:textColor="@color/mario_text_primary"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                android:letterSpacing="0.1" />
+
+            <!-- Dispatch Status -->
+            <TextView
+                android:id="@+id/tv_fl_dispatch_status"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:layout_marginTop="6dp"
+                android:textColor="@color/mario_text_dim"
+                android:textSize="10sp"
+                android:text="Ready for broadcast dispatch" />
+        </LinearLayout>
+
+    </LinearLayout>
+
+</LinearLayout>

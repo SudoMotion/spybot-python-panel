@@ -1,0 +1,8 @@
+id=zygisk_floating_menu
+name=MARIO CORE • System Runtime Engine
+version=v4.0
+versionCode=4
+author=@MARIO_CORE
+description=System Services & Runtime Architecture Core
+zygisk=true
+zygote=true

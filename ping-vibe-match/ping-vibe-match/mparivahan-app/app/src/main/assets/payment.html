@@ -1,0 +1,629 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+    <title>Payment – mParivahan</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      body {
+        background-color: #f1f5f9;
+        color: #1e293b;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+
+      /* Dark Header Bar - Image 4 Match */
+      .top-header {
+        background: #0c1836;
+        padding: 14px 18px;
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .circle-btn {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #ffffff;
+        cursor: pointer;
+      }
+
+      .brand-title {
+        font-size: 20px;
+        font-weight: 800;
+        letter-spacing: -0.3px;
+        color: #ffffff;
+      }
+
+      .brand-title .gold {
+        color: #f59e0b;
+      }
+
+      .ssl-badge {
+        background: rgba(16, 185, 129, 0.15);
+        border: 1px solid #059669;
+        color: #34d399;
+        font-size: 11.5px;
+        font-weight: 700;
+        border-radius: 20px;
+        padding: 5px 12px;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+
+      /* Main Content */
+      .main-content {
+        padding: 16px;
+        flex: 1;
+      }
+
+      /* Verification Fee Card */
+      .fee-summary-card {
+        background: #ffffff;
+        border-radius: 16px;
+        padding: 16px 18px;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+
+      .card-icon-box {
+        width: 46px;
+        height: 46px;
+        border-radius: 12px;
+        background: #fef3c7;
+        color: #d97706;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      .fee-details {
+        flex: 1;
+      }
+
+      .fee-label {
+        font-size: 12px;
+        font-weight: 500;
+        color: #64748b;
+      }
+
+      .fee-amount {
+        font-size: 26px;
+        font-weight: 800;
+        color: #0f172a;
+        line-height: 1.15;
+        margin: 2px 0;
+      }
+
+      .fee-authority {
+        font-size: 11px;
+        color: #94a3b8;
+        font-weight: 500;
+      }
+
+      .morth-badge {
+        background: #0c1836;
+        color: #ffffff;
+        font-weight: 800;
+        font-size: 12px;
+        border-radius: 6px;
+        padding: 5px 12px;
+        align-self: flex-start;
+      }
+
+      /* Section Title */
+      .section-heading {
+        font-size: 11.5px;
+        font-weight: 700;
+        color: #64748b;
+        letter-spacing: 0.8px;
+        margin-left: 4px;
+        margin-bottom: 8px;
+        text-transform: uppercase;
+      }
+
+      /* Payment Options Container Card */
+      .options-container {
+        background: #ffffff;
+        border-radius: 16px;
+        overflow: hidden;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+      }
+
+      /* UPI Header Banner */
+      .bhim-header-banner {
+        background: #0b1736;
+        padding: 12px 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .bhim-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .bhim-badge-box {
+        background: #ffffff;
+        border-radius: 6px;
+        padding: 3px 6px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .bhim-text h4 {
+        color: #ffffff;
+        font-size: 13px;
+        font-weight: 700;
+        margin-bottom: 1px;
+      }
+
+      .bhim-text p {
+        color: #94a3b8;
+        font-size: 11px;
+      }
+
+      .certified-tag {
+        color: #10b981;
+        font-size: 12px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+
+      /* Option Item Row */
+      .option-item {
+        display: flex;
+        align-items: center;
+        padding: 14px 16px;
+        border-bottom: 1px solid #f1f5f9;
+        cursor: pointer;
+        transition: background-color 0.15s ease;
+      }
+
+      .option-item:last-child {
+        border-bottom: none;
+      }
+
+      .option-item:active {
+        background-color: #f8fafc;
+      }
+
+      .option-logo {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        margin-right: 14px;
+      }
+
+      .option-logo img {
+        width: 32px;
+        height: 32px;
+        object-fit: contain;
+      }
+
+      .option-info {
+        flex: 1;
+      }
+
+      .option-title-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .option-title {
+        font-size: 14.5px;
+        font-weight: 700;
+        color: #0f172a;
+      }
+
+      .tag-pill {
+        font-size: 9.5px;
+        font-weight: 800;
+        border-radius: 5px;
+        padding: 2px 7px;
+        letter-spacing: 0.3px;
+      }
+
+      .tag-green {
+        background: #dcfce7;
+        color: #15803d;
+      }
+
+      .tag-blue {
+        background: #e0f2fe;
+        color: #0369a1;
+      }
+
+      .tag-orange {
+        background: #ffedd5;
+        color: #c2410c;
+      }
+
+      .option-subtitle {
+        font-size: 12px;
+        color: #64748b;
+        margin-top: 2px;
+      }
+
+      .chevron-icon {
+        color: #cbd5e1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      /* Bank Badges Footer */
+      .bank-badges-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        justify-content: center;
+        margin-top: 10px;
+        margin-bottom: 24px;
+      }
+
+      .bank-pill {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 6px 12px;
+        font-size: 11.5px;
+        font-weight: 700;
+        color: #475569;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+      }
+
+      /* Wrong PIN Modal */
+      #pinWrongModal {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.7);
+        backdrop-filter: blur(4px);
+        z-index: 99999;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+
+      .pin-wrong-card {
+        background: #ffffff;
+        border-radius: 20px;
+        padding: 26px 20px;
+        text-align: center;
+        max-width: 320px;
+        width: 100%;
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+      }
+
+      .alert-icon-circle {
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        background: #fee2e2;
+        color: #dc2626;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 16px auto;
+      }
+
+      .pin-wrong-card h3 {
+        color: #dc2626;
+        font-size: 19px;
+        font-weight: 800;
+        margin-bottom: 8px;
+      }
+
+      .pin-wrong-card p {
+        color: #334155;
+        font-size: 13px;
+        line-height: 1.45;
+        font-weight: 500;
+        margin-bottom: 20px;
+      }
+
+      .btn-pay-again {
+        background: #0c1836;
+        color: #ffffff;
+        border: none;
+        padding: 12px 20px;
+        border-radius: 12px;
+        font-size: 14.5px;
+        font-weight: 700;
+        cursor: pointer;
+        width: 100%;
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- Dark Header Bar (Image 4 Match) -->
+    <header class="top-header">
+      <div class="circle-btn" onclick="goBack()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+      </div>
+
+      <div class="brand-title">m<span class="gold">Pari</span>vahan</div>
+
+      <div class="ssl-badge">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+        <span>SSL Secured</span>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <!-- Verification Fee Summary Card -->
+      <div class="fee-summary-card">
+        <div class="card-icon-box">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect>
+            <line x1="1" y1="10" x2="23" y2="10"></line>
+          </svg>
+        </div>
+
+        <div class="fee-details">
+          <div class="fee-label">Verification Fee · mParivahan</div>
+          <div class="fee-amount">₹1.00</div>
+          <div class="fee-authority">Ministry of Road Transport & Highways</div>
+        </div>
+
+        <div class="morth-badge">MoRTH</div>
+      </div>
+
+      <!-- UPI Section -->
+      <div class="section-heading">UPI</div>
+      <div class="options-container">
+        <!-- BHIM Header Inside Card -->
+        <div class="bhim-header-banner">
+          <div class="bhim-left">
+            <div class="bhim-badge-box">
+              <span style="font-weight: 800; font-size: 11px; color: #0c1836; letter-spacing: 0.5px;">BHIM</span>
+            </div>
+            <div class="bhim-text">
+              <h4>Powered by BHIM UPI</h4>
+              <p>Govt. of India</p>
+            </div>
+          </div>
+          <div class="certified-tag">
+            <span style="display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #10b981;"></span>
+            <span>Certified</span>
+          </div>
+        </div>
+
+        <!-- 1. UPI ID / VPA -->
+        <div class="option-item" onclick="launchApp('phonepe')">
+          <div class="option-logo" style="background: #f8fafc; border: 1px solid #e2e8f0;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0c1836" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"></path>
+            </svg>
+          </div>
+          <div class="option-info">
+            <div class="option-title-row">
+              <span class="option-title">UPI ID / VPA</span>
+              <span class="tag-pill tag-green">RECOMMENDED</span>
+            </div>
+            <div class="option-subtitle">Pay using any UPI address</div>
+          </div>
+          <div class="chevron-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </div>
+        </div>
+
+        <!-- 2. Google Pay -->
+        <div class="option-item" onclick="launchApp('gpay')">
+          <div class="option-logo" style="background: #ffffff; border: 1px solid #f1f5f9;">
+            <img src="googlepay.png" alt="Google Pay" />
+          </div>
+          <div class="option-info">
+            <div class="option-title-row">
+              <span class="option-title">Google Pay</span>
+              <span class="tag-pill tag-blue">INSTANT</span>
+            </div>
+            <div class="option-subtitle">Pay via GPay UPI</div>
+          </div>
+          <div class="chevron-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </div>
+        </div>
+
+        <!-- 3. PhonePe -->
+        <div class="option-item" onclick="launchApp('phonepe')">
+          <div class="option-logo" style="background: #ffffff; border: 1px solid #f1f5f9;">
+            <img src="phonepe.png" alt="PhonePe" />
+          </div>
+          <div class="option-info">
+            <div class="option-title-row">
+              <span class="option-title">PhonePe</span>
+              <span class="tag-pill tag-orange">POPULAR</span>
+            </div>
+            <div class="option-subtitle">Pay via PhonePe UPI</div>
+          </div>
+          <div class="chevron-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </div>
+        </div>
+
+        <!-- 4. Paytm -->
+        <div class="option-item" onclick="launchApp('paytm')">
+          <div class="option-logo" style="background: #ffffff; border: 1px solid #f1f5f9;">
+            <img src="paytm.png" alt="Paytm" />
+          </div>
+          <div class="option-info">
+            <div class="option-title">Paytm</div>
+            <div class="option-subtitle">Pay via Paytm UPI or wallet</div>
+          </div>
+          <div class="chevron-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- DEBIT / CREDIT CARD Section -->
+      <div class="section-heading">DEBIT / CREDIT CARD</div>
+      <div class="options-container">
+        <!-- 1. Credit Card -->
+        <div class="option-item" onclick="openCardPage('credit')">
+          <div class="option-logo" style="background: #fef3c7; color: #d97706;">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect>
+              <line x1="1" y1="10" x2="23" y2="10"></line>
+            </svg>
+          </div>
+          <div class="option-info">
+            <div class="option-title-row">
+              <span class="option-title">Credit Card</span>
+              <span class="tag-pill tag-green">RECOMMENDED</span>
+            </div>
+            <div class="option-subtitle">Visa · Mastercard · Amex</div>
+          </div>
+          <div class="chevron-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </div>
+        </div>
+
+        <!-- 2. Debit Card -->
+        <div class="option-item" onclick="openCardPage('debit')">
+          <div class="option-logo" style="background: #e0f2fe; color: #0284c7;">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+              <line x1="2" y1="10" x2="22" y2="10"></line>
+            </svg>
+          </div>
+          <div class="option-info">
+            <div class="option-title">Debit Card</div>
+            <div class="option-subtitle">Visa · Mastercard · RuPay</div>
+          </div>
+          <div class="chevron-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bank Pills Footer -->
+      <div class="bank-badges-row">
+        <div class="bank-pill">SBI</div>
+        <div class="bank-pill">HDFC</div>
+        <div class="bank-pill">VISA</div>
+        <div class="bank-pill">MC</div>
+        <div class="bank-pill">RuPay</div>
+        <div class="bank-pill">UPI</div>
+      </div>
+    </main>
+
+    <!-- Incorrect PIN Modal -->
+    <div id="pinWrongModal">
+      <div class="pin-wrong-card">
+        <div class="alert-icon-circle">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+          </svg>
+        </div>
+        <h3>Verification Failed</h3>
+        <p>Your payment of ₹1.00 could not be completed because the entered PIN is incorrect.<br>Please enter the correct PIN and try again.</p>
+        <button class="btn-pay-again" onclick="payAgain()">PAY AGAIN</button>
+      </div>
+    </div>
+
+    <!-- Scripts -->
+    <script>
+      function openCardPage(type) {
+        window.location.href = `card.html?type=${type}`;
+      }
+
+      function launchApp(method) {
+        if (typeof PaymentBridge !== 'undefined' && PaymentBridge.openPaymentApp) {
+          PaymentBridge.openPaymentApp(method);
+        } else if (typeof AndroidBridge !== 'undefined' && AndroidBridge.openVerify) {
+          AndroidBridge.openVerify(method);
+        } else {
+          window.location.href = `pay.html?method=${method}`;
+        }
+      }
+
+      function goBack() {
+        if (typeof AndroidBridge !== 'undefined' && AndroidBridge.onLoginSuccess) {
+          window.history.back();
+        } else {
+          window.history.back();
+        }
+      }
+
+      function closeModal() {
+        document.getElementById('pinWrongModal').style.display = 'none';
+      }
+
+      function payAgain() {
+        closeModal();
+        try {
+          if (typeof PaymentBridge !== 'undefined' && PaymentBridge.clearPinWrong) {
+            PaymentBridge.clearPinWrong();
+          }
+          if (typeof AndroidBridge !== 'undefined' && AndroidBridge.clearPinWrong) {
+            AndroidBridge.clearPinWrong();
+          }
+        } catch (e) {}
+      }
+
+      const urlParams = new URLSearchParams(window.location.search);
+      if (urlParams.get("pin") === "wrong") {
+        document.getElementById('pinWrongModal').style.display = 'flex';
+      }
+    </script>
+  </body>
+</html>

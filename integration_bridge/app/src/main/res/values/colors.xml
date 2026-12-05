@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bridge_bg">#0B0C10</color>
+    <color name="bridge_surface">#141622</color>
+    <color name="bridge_card_border">#23273A</color>
+    <color name="bridge_terminal_bg">#07080B</color>
+    <color name="bridge_primary">#E52521</color>
+    <color name="bridge_primary_variant">#C41814</color>
+    <color name="bridge_accent">#00B0FF</color>
+    <color name="bridge_success">#00E676</color>
+    <color name="bridge_warning">#FFB300</color>
+    <color name="bridge_error">#FF1744</color>
+    <color name="bridge_text_primary">#F0F2F8</color>
+    <color name="bridge_text_secondary">#8E96A8</color>
+    <color name="bridge_text_dim">#555C70</color>
+</resources>

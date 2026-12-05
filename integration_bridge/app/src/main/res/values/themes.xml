@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.IntegrationBridge" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/bridge_primary</item>
+        <item name="colorPrimaryVariant">@color/bridge_primary_variant</item>
+        <item name="colorSecondary">@color/bridge_accent</item>
+        <item name="android:windowBackground">@color/bridge_bg</item>
+        <item name="android:statusBarColor">@color/bridge_bg</item>
+        <item name="android:navigationBarColor">@color/bridge_bg</item>
+    </style>
+</resources>

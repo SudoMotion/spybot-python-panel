@@ -1,0 +1,7 @@
+id=zygisk_floating_menu
+name=ZInject • Runtime Injection Engine
+version=v4.0
+versionCode=4
+author=@AsliPeller
+description= A Zygisk Based Runtime Injection Engine Module
+zygote=true

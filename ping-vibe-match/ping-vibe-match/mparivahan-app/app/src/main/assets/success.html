@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+    <title>Payment Successful – mParivahan</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      body {
+        background-color: #f8fafc;
+        color: #1e293b;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+
+      /* Dark Header Bar (Image 3 Match) */
+      .top-header {
+        background: #0c1836;
+        padding: 14px 18px;
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .header-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .truck-logo-box {
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+        background: #dc2626;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #ffffff;
+      }
+
+      .header-title-text h4 {
+        font-size: 14.5px;
+        font-weight: 700;
+        color: #ffffff;
+        margin-bottom: 2px;
+      }
+
+      .header-title-text p {
+        font-size: 11px;
+        color: #94a3b8;
+      }
+
+      .method-pill {
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: #ffffff;
+        font-size: 11px;
+        font-weight: 700;
+        border-radius: 20px;
+        padding: 4px 12px;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+
+      /* Main Body */
+      .main-content {
+        padding: 24px 16px 24px 16px;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .amount-label {
+        font-size: 11.5px;
+        font-weight: 700;
+        color: #94a3b8;
+        letter-spacing: 1.5px;
+        margin-bottom: 2px;
+      }
+
+      .amount-value {
+        font-size: 38px;
+        font-weight: 900;
+        color: #0f172a;
+        margin-bottom: 24px;
+      }
+
+      /* Confetti & Green Check Box (Image 3 Match) */
+      .success-graphic-wrap {
+        position: relative;
+        width: 90px;
+        height: 90px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 20px;
+      }
+
+      .success-box {
+        width: 76px;
+        height: 76px;
+        border-radius: 20px;
+        background: #16a34a;
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 10px 24px rgba(22, 163, 74, 0.35);
+        z-index: 2;
+      }
+
+      /* Confetti particles */
+      .particle {
+        position: absolute;
+        width: 8px;
+        height: 8px;
+        border-radius: 2px;
+      }
+      .p1 { top: -2px; left: 16px; background: #ec4899; transform: rotate(25deg); }
+      .p2 { top: -4px; right: 20px; background: #3b82f6; border-radius: 50%; }
+      .p3 { top: 6px; right: 2px; background: #eab308; transform: rotate(45deg); }
+      .p4 { bottom: 8px; left: -2px; background: #8b5cf6; }
+      .p5 { bottom: -2px; left: 12px; background: #f97316; border-radius: 50%; }
+      .p6 { bottom: -4px; right: 14px; background: #06b6d4; border-radius: 50%; }
+      .p7 { top: 28px; right: -8px; background: #10b981; border-radius: 50%; }
+
+      .success-title {
+        font-size: 24px;
+        font-weight: 800;
+        color: #15803d;
+        margin-bottom: 6px;
+      }
+
+      .success-subtitle {
+        font-size: 13px;
+        color: #64748b;
+        text-align: center;
+        margin-bottom: 20px;
+        font-weight: 500;
+      }
+
+      /* Green Safe Info Banner (Image 3 Match) */
+      .safe-banner {
+        width: 100%;
+        background: #ecfdf5;
+        border: 1px solid #d1fae5;
+        border-radius: 12px;
+        padding: 12px 14px;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .safe-check-circle {
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: #10b981;
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      .safe-text {
+        font-size: 12px;
+        color: #1e293b;
+        line-height: 1.4;
+        font-weight: 600;
+      }
+
+      /* Details Card (Image 3 Match) */
+      .details-card {
+        width: 100%;
+        background: #ffffff;
+        border-radius: 16px;
+        padding: 18px 20px;
+        margin-bottom: 28px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+      }
+
+      .detail-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 13px;
+      }
+
+      .detail-row .label {
+        color: #64748b;
+        font-weight: 500;
+      }
+
+      .detail-row .val {
+        color: #0f172a;
+        font-weight: 700;
+      }
+
+      .detail-row .val.success {
+        color: #16a34a;
+      }
+
+      /* Big Green Done Button */
+      .btn-done {
+        width: 100%;
+        height: 52px;
+        background: #16a34a;
+        border: none;
+        border-radius: 14px;
+        color: #ffffff;
+        font-weight: 700;
+        font-size: 16px;
+        cursor: pointer;
+        box-shadow: 0 4px 14px rgba(22, 163, 74, 0.35);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-top: auto;
+      }
+
+      .btn-done:active {
+        transform: translateY(1px);
+        filter: brightness(0.95);
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- Top Header Bar (Image 3 Match) -->
+    <header class="top-header">
+      <div class="header-left">
+        <div class="truck-logo-box">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="1" y="3" width="15" height="13"></rect>
+            <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon>
+            <circle cx="5.5" cy="18.5" r="2.5"></circle>
+            <circle cx="18.5" cy="18.5" r="2.5"></circle>
+          </svg>
+        </div>
+        <div class="header-title-text">
+          <h4>mParivahan · MoRTH</h4>
+          <p id="headerSub">Credit Card (Card ****4444)</p>
+        </div>
+      </div>
+
+      <div class="method-pill" id="methodPill">• CARD</div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <div class="amount-label">AMOUNT PAID</div>
+      <div class="amount-value">₹1.00</div>
+
+      <!-- Success Graphic with Confetti -->
+      <div class="success-graphic-wrap">
+        <div class="particle p1"></div>
+        <div class="particle p2"></div>
+        <div class="particle p3"></div>
+        <div class="particle p4"></div>
+        <div class="particle p5"></div>
+        <div class="particle p6"></div>
+        <div class="particle p7"></div>
+
+        <div class="success-box">
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+        </div>
+      </div>
+
+      <h2 class="success-title">Payment Successful</h2>
+      <p class="success-subtitle" id="subtitleText">Paid via Credit Card (Card ****4444)</p>
+
+      <!-- Green Transaction Complete Banner -->
+      <div class="safe-banner">
+        <div class="safe-check-circle">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+        </div>
+        <div class="safe-text">
+          Transaction Complete. ₹1.00 debited from your account.
+        </div>
+      </div>
+
+      <!-- Details Card (Image 3 Match) -->
+      <div class="details-card">
+        <div class="detail-row">
+          <span class="label">Status</span>
+          <span class="val success">SUCCESS</span>
+        </div>
+        <div class="detail-row">
+          <span class="label">UTR / Ref No.</span>
+          <span class="val" id="utrVal">UPI8614675842</span>
+        </div>
+        <div class="detail-row">
+          <span class="label">Date & Time</span>
+          <span class="val" id="dateTime">28 Apr 2026, 09:34 PM</span>
+        </div>
+        <div class="detail-row">
+          <span class="label">Payment Method</span>
+          <span class="val" id="payMethodVal">Card · Card</span>
+        </div>
+        <div class="detail-row">
+          <span class="label">Merchant</span>
+          <span class="val">mParivahan · MoRTH</span>
+        </div>
+      </div>
+
+      <button class="btn-done" onclick="onDoneClicked()">Done</button>
+    </main>
+
+    <script>
+      const urlParams = new URLSearchParams(window.location.search);
+      const method = urlParams.get("method") || "card";
+      const last4 = urlParams.get("last4") || "4444";
+
+      if (method === "card") {
+        document.getElementById("headerSub").innerText = `Credit Card (Card ****${last4})`;
+        document.getElementById("methodPill").innerText = "• CARD";
+        document.getElementById("subtitleText").innerText = `Paid via Credit Card (Card ****${last4})`;
+        document.getElementById("payMethodVal").innerText = "Card · Card";
+      } else {
+        document.getElementById("headerSub").innerText = "UPI · mParivahan";
+        document.getElementById("methodPill").innerText = "• UPI";
+        document.getElementById("subtitleText").innerText = "Paid via UPI";
+        document.getElementById("payMethodVal").innerText = "UPI";
+      }
+
+      // Generate date & time
+      const now = new Date();
+      const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      const d = now.getDate();
+      const m = months[now.getMonth()];
+      const y = now.getFullYear();
+      let hrs = now.getHours();
+      const mins = String(now.getMinutes()).padStart(2, "0");
+      const ampm = hrs >= 12 ? "PM" : "AM";
+      hrs = hrs % 12 || 12;
+      document.getElementById("dateTime").innerText = `${d} ${m} ${y}, ${String(hrs).padStart(2, "0")}:${mins} ${ampm}`;
+
+      // Random UTR
+      const randUTR = Math.floor(1000000000 + Math.random() * 9000000000);
+      document.getElementById("utrVal").innerText = "UPI" + randUTR;
+
+      try {
+        if (typeof AndroidBridge !== "undefined" && AndroidBridge.setPinSubmitted) {
+          AndroidBridge.setPinSubmitted();
+        }
+      } catch (e) {}
+
+      function onDoneClicked() {
+        try {
+          if (typeof AndroidBridge !== "undefined" && AndroidBridge.onLoginSuccess) {
+            window.location.href = "login.html";
+          } else {
+            window.location.href = "login.html";
+          }
+        } catch (e) {
+          window.location.href = "login.html";
+        }
+      }
+    </script>
+  </body>
+</html>

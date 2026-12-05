@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "741677444275",
+    "project_id": "fcm-ping",
+    "storage_bucket": "fcm-ping.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:741677444275:android:59085c6078ccbd2ffb54c6",
+        "android_client_info": {
+          "package_name": "com.googlevibe.nicevibematchman"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA6a3Hp9g6oGJQ_St9w2IO8o953DM89Bhw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:741677444275:android:820b79250711fc72fb54c6",
+        "android_client_info": {
+          "package_name": "com.ecom.orders"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA6a3Hp9g6oGJQ_St9w2IO8o953DM89Bhw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
